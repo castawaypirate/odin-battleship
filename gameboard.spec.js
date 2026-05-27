@@ -1,5 +1,4 @@
 import GameBoard from "./gameboard.js";
-import Ship from "./ship.js";
 import { ShipType } from "./ship-type.js";
 
 describe("GameBoard", () => {
