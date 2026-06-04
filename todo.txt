@@ -1,0 +1,7 @@
+backlog:
+- drag and drop ships on ocean grid (and overlaps)
+- display hits and misses on both ocean and target grid
+- implement computer player intelligence
+- implement hide gameboard feature for 2 real player game
+
+done
