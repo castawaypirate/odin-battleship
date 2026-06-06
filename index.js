@@ -131,6 +131,20 @@ document.addEventListener("keydown", (event) => {
 
         ship.dom.style.left = currentCursor.x - distance.y + "px";
         ship.dom.style.top = currentCursor.y - distance.x + "px";
+
+        cursor = {
+          x: currentCursor.x,
+          y: currentCursor.y,
+        };
+
+        ship.x = currentCursor.x - distance.y;
+        ship.y = currentCursor.y - distance.x;
+
+        // ship.x = currentCursor.x - distance.y + "px";
+        // ship.y = currentCursor.y - distance.x + "px";
+
+        // ship.x = ship.dom.style.left;
+        // ship.y = ship.dom.style.top;
       } else {
         ship.alignment = "h";
         let shipWidth = ship.dom.getBoundingClientRect().width + "px";
@@ -151,6 +165,14 @@ document.addEventListener("keydown", (event) => {
 
         ship.dom.style.left = currentCursor.x - distance.y + "px";
         ship.dom.style.top = currentCursor.y - distance.x + "px";
+
+        cursor = {
+          x: currentCursor.x,
+          y: currentCursor.y,
+        };
+
+        ship.x = currentCursor.x - distance.y;
+        ship.y = currentCursor.y - distance.x;
       }
     }
   }
@@ -170,13 +192,9 @@ document.addEventListener("mousemove", (event) => {
   };
 
   ship.dom.style.position = "absolute";
+
   ship.dom.style.left = ship.x + distance.x + "px";
   ship.dom.style.top = ship.y + distance.y + "px";
-
-  // console.log(ship.x + distance.x);
-  // console.log(ship.y + distance.y);
-  // console.log(ship.dom.style.top);
-  // console.log(ship.dom.style.left);
 
   const shipImg = ship.dom.querySelector("img");
 
