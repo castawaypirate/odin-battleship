@@ -57,6 +57,28 @@ export default class GameBoard {
       }
     }
     this.placedShips.push(ship);
+    console.log(this.placedShips);
+  }
+
+  remove(shipType, placedShipIndex) {
+    for (let i = 0; i < this.oceanGrid.length; i++) {
+      for (let j = 0; j < this.oceanGrid[i].length; j++) {
+        if (this.oceanGrid[i][j] === shipType) {
+          this.oceanGrid[i][j] = 0;
+        }
+      }
+    }
+    this.placedShips.splice(placedShipIndex, 1);
+    console.log(this.placedShips);
+  }
+
+  placedShipIndex(shipType) {
+    for (let i = 0; i < this.placedShips.length; i++) {
+      if (this.placedShips[i].type === shipType) {
+        return i;
+      }
+    }
+    return -1;
   }
 
   getShipByType(shipType) {

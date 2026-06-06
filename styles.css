@@ -38,6 +38,7 @@ h1 {
   height: 30px;
   img {
     transform: rotate(90deg);
+    cursor: grab;
   }
 }
 

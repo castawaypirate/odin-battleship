@@ -5,18 +5,16 @@ const controller = new GameController();
 controller.newGame(PlayerType.Real, PlayerType.Real);
 
 function renderGameBoard() {
-  let { targetGrid, oceanGrid } = controller.currentGameBoard();
+  targetGrid = controller.getCurrentGameBoard().targetGrid;
+  oceanGrid = controller.getCurrentGameBoard().oceanGrid;
 
-  const target = document.querySelector(".target");
   renderGrid(target, targetGrid);
-
-  const ocean = document.querySelector(".ocean");
   renderGrid(ocean, oceanGrid);
 }
 
 function renderGrid(el, grid) {
-  for (let i = 0; i < 11; i++) {
-    for (let j = 0; j < 11; j++) {
+  for (let i = 0; i < grid.length + 1; i++) {
+    for (let j = 0; j < grid.length + 1; j++) {
       const cell = document.createElement("div");
       if (i === 0 && j === 0) {
         el.append(cell);
@@ -37,10 +35,14 @@ function renderGrid(el, grid) {
   }
 }
 
+let targetGrid;
+let target = document.querySelector(".target");
+let oceanGrid;
+let ocean = document.querySelector(".ocean");
+
 renderGameBoard();
 
-const oceanGrid = document.querySelector(".ocean");
-const oceanCells = oceanGrid.querySelectorAll(".grid-cell");
+const oceanCells = ocean.querySelectorAll(".grid-cell");
 
 let upperX = oceanCells[0].getBoundingClientRect().left;
 let upperY = oceanCells[0].getBoundingClientRect().top;
@@ -52,7 +54,8 @@ let lowerY =
   oceanCells[oceanCells.length - 1].getBoundingClientRect().top +
   oceanCells[oceanCells.length - 1].getBoundingClientRect().height;
 
-const ships = document.querySelectorAll(".ship");
+let start = [];
+// const ships = document.querySelectorAll(".ship");
 
 let inside = false;
 let isDragging = false;
@@ -79,30 +82,115 @@ let ship = {
 document.addEventListener("mousedown", (event) => {
   if (
     event.target.parentNode.classList &&
-    event.target.parentNode.classList.contains("ship")
+    event.target.parentNode.classList.contains("ship") &&
+    ship.dom === null
   ) {
     cursor = {
       x: event.clientX,
       y: event.clientY,
     };
 
+    let grabbedShip = event.target.parentNode;
+    let currentAlignment;
+
+    if (
+      grabbedShip.getBoundingClientRect().width >
+      grabbedShip.getBoundingClientRect().height
+    ) {
+      currentAlignment = "h";
+    } else {
+      currentAlignment = "v";
+    }
+
     ship = {
-      dom: event.target.parentNode,
-      type: event.target.parentNode.dataset.shipType,
-      length: parseInt(event.target.parentNode.dataset.shipLength),
-      alignment: "h",
-      x: event.target.parentNode.getBoundingClientRect().left,
-      y: event.target.parentNode.getBoundingClientRect().top,
+      dom: grabbedShip,
+      type: grabbedShip.dataset.shipType,
+      length: parseInt(grabbedShip.dataset.shipLength),
+      alignment: currentAlignment,
+      x: grabbedShip.getBoundingClientRect().left,
+      y: grabbedShip.getBoundingClientRect().top,
     };
-
     isDragging = true;
-  }
+    event.target.style.cursor = "grabbing";
 
-  if (ship.dom !== null) {
+    // remove ship from oceanGrid if it is already placed
+    let placedShipIndex = controller.getPlacedShipIndex(parseInt(ship.type));
+    if (placedShipIndex !== -1) {
+      controller.removeShipFromOceanGrid(parseInt(ship.type), placedShipIndex);
+      // paint cells in case the user tries to lift ship which is already placed
+      paintGridCells();
+    }
+  } else if (ship.dom !== null) {
     if (inside) {
-      ship.dom = null;
+      controller.placeShipOnOceanGrid(
+        parseInt(ship.type),
+        ship.length,
+        ship.alignment,
+        start,
+      );
+
+      // center ships inside the cells that containing it
+      let index = start[0] * 10 + start[1];
+      let startCell = oceanCells[index];
+
+      let container = null;
+      if (ship.alignment === "h") {
+        container = {
+          height: startCell.getBoundingClientRect().height,
+          width: startCell.getBoundingClientRect().width * ship.length,
+        };
+      } else {
+        container = {
+          height: startCell.getBoundingClientRect().height * ship.length,
+          width: startCell.getBoundingClientRect().width,
+        };
+      }
+
+      let shipImgHeight = ship.dom
+        .querySelector("img")
+        .getBoundingClientRect().height;
+      let shipDomHeight = ship.dom.getBoundingClientRect().height;
+      let shipHeigthMargin = (shipDomHeight - shipImgHeight) / 2;
+
+      let heightMargin = (container.height - shipImgHeight) / 2;
+
+      ship.dom.style.top =
+        startCell.getBoundingClientRect().top +
+        heightMargin -
+        shipHeigthMargin +
+        "px";
+
+      let shipImgWidth = ship.dom
+        .querySelector("img")
+        .getBoundingClientRect().width;
+
+      let shipDomWidth = ship.dom.getBoundingClientRect().width;
+      let shipWidthMargin = (shipDomWidth - shipImgWidth) / 2;
+
+      let widthMargin = (container.width - shipImgWidth) / 2;
+
+      ship.dom.style.left =
+        startCell.getBoundingClientRect().left +
+        widthMargin -
+        shipWidthMargin +
+        "px";
+
+      event.target.style.cursor = "grab";
       inside = false;
       isDragging = false;
+      start = [];
+
+      for (let i = 0; i <= 99; i++) {
+        oceanCells[i].style.backgroundColor = "white";
+      }
+      ship = {
+        dom: null,
+        type: null,
+        length: null,
+        alignment: null,
+        x: null,
+        y: null,
+      };
     }
   }
 });
@@ -231,6 +319,9 @@ function paintGridCells() {
               shipStern.y - oceanCell.y,
             );
             if (minDistance <= min) {
+              start = [];
+              start.push(row);
+              start.push(col);
               minIndex = index;
               min = minDistance;
             }
@@ -250,6 +341,7 @@ function paintGridCells() {
         x: shipUpperX + shipImg.getBoundingClientRect().width / 2,
         y: shipUpperY,
       };
+
       let minIndex;
       let min = Number.MAX_VALUE;
       for (let row = 0; row <= 9; row++) {
@@ -265,6 +357,9 @@ function paintGridCells() {
               shipProw.y - oceanCell.y,
             );
             if (minDistance <= min) {
+              start = [];
+              start.push(row);
+              start.push(col);
               minIndex = index;
               min = minDistance;
             }
@@ -294,108 +389,3 @@ function paintGridCells() {
     }
   }
 }
-
-// cells.forEach((cell) => {
-//   cell.addEventListener("mouseover", (event) => {
-//     if (ship.dom) {
-//       let currentCursor = {
-//         x: event.clientX,
-//         y: event.clientY,
-//       };
-//       console.log(currentCursor);
-//       console.log(ship);
-//     }
-//   });
-// });
-
-// ships.forEach((ship) => {
-//   ship.addEventListener("mousedown", (event) => {
-//
-//     cursor = {
-//       x: event.clientX,
-//       y: event.clientY,
-//     };
-//
-//     ship = {
-//       x: event.target.getBoundingClientRect().left,
-//       y: event.target.getBoundingClientRect().top,
-//     };
-//
-//     ship.style.position = "absolute";
-//     ship.style.top = event.clientY;
-//     ship.style.left = event.clientX;
-//     // ship.id = "dragged-task";
-//     // event.dataTransfer.effectAllowed = "move";
-//     // event.dataTransfer.setData("ship", "");
-//   });
-// });
-
-// document.addEventListener("mouseup", () => {
-//   ship.dom = null;
-//   console.log(ship);
-// });
-
-// cells.forEach((column) => {
-//   column.addEventListener("dragover", movePlaceholder);
-//   column.addEventListener("dragleave", (event) => {
-//     // If we are moving into a child element,
-//     // we aren't actually leaving the column
-//     if (column.contains(event.relatedTarget)) return;
-//     const placeholder = column.querySelector(".placeholder");
-//     placeholder?.remove();
-//   });
-//   column.addEventListener("drop", (event) => {
-//     event.preventDefault();
-//
-//     const draggedTask = document.getElementById("dragged-task");
-//     const placeholder = column.querySelector(".placeholder");
-//     if (!placeholder) return;
-//     draggedTask.remove();
-//     column.children[1].insertBefore(draggedTask, placeholder);
-//     placeholder.remove();
-//   });
-// });
-
-// function makePlaceholder(draggedTask) {
-//   const placeholder = document.createElement("li");
-//   placeholder.classList.add("placeholder");
-//   placeholder.style.height = `${draggedTask.offsetHeight}px`;
-//   return placeholder;
-// }
-
-// function movePlaceholder(event) {
-//   if (!event.dataTransfer.types.includes("task")) {
-//     return;
-//   }
-//   event.preventDefault();
-//   // Must exist because the ID is added for all drag events with a "task" data entry
-//   const draggedTask = document.getElementById("dragged-task");
-//   const column = event.currentTarget;
-//   const tasks = column.children[1];
-//   const existingPlaceholder = column.querySelector(".placeholder");
-// if (existingPlaceholder) {
-//   const placeholderRect = existingPlaceholder.getBoundingClientRect();
-//   if (
-//     placeholderRect.top <= event.clientY &&
-//     placeholderRect.bottom >= event.clientY
-//   ) {
-//     return;
-//   }
-// }
-// for (const task of tasks.children) {
-//   if (task.getBoundingClientRect().bottom >= event.clientY) {
-//     if (task === existingPlaceholder) return;
-//     existingPlaceholder?.remove();
-//     if (task === draggedTask || task.previousElementSibling === draggedTask)
-//       return;
-//     tasks.insertBefore(
-//       existingPlaceholder ?? makePlaceholder(draggedTask),
-//       task,
-//     );
-//     return;
-//   }
-// }
-//   existingPlaceholder?.remove();
-//   if (tasks.lastElementChild === draggedTask) return;
-//   tasks.append(existingPlaceholder ?? makePlaceholder(draggedTask));
-// }

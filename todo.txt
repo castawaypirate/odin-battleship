@@ -1,7 +1,11 @@
 backlog:
-- drag and drop ships on ocean grid (and overlaps)
+- place ships on ocean grid (and overlaps)
+- lock ships so they cant move when game starts and remove cursor effects
 - display hits and misses on both ocean and target grid
 - implement computer player intelligence
 - implement hide gameboard feature for 2 real player game
 
 done
+- click (without hold) to lock move ship
+- press space while moving ship to rotate
+- paint ocean grid based on alignment

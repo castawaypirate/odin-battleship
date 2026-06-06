@@ -11,8 +11,8 @@ export default class GameController {
     let playerOne = new Player(playerOneType);
     let playerTwo = new Player(playerTwoType);
 
-    playerOne.gameboard.place(ShipType.Destroyer, 2, "h", [0, 0]);
-    playerTwo.gameboard.place(ShipType.Destroyer, 2, "h", [0, 0]);
+    // playerOne.gameboard.place(ShipType.Destroyer, 2, "h", [0, 0]);
+    // playerTwo.gameboard.place(ShipType.Destroyer, 2, "h", [0, 0]);
 
     this.players.push(playerOne);
     this.players.push(playerTwo);
@@ -33,10 +33,21 @@ export default class GameController {
     };
   }
 
-  currentGameBoard() {
-    return {
-      targetGrid: this.current.gameboard.targetGrid,
-      oceanGrid: this.current.gameboard.oceanGrid,
-    };
+  getCurrentGameBoard() {
+    return this.current.gameboard;
+  }
+
+  placeShipOnOceanGrid(type, length, alignment, start) {
+    this.current.gameboard.place(type, length, alignment, start);
+    // this.current.gameboard.printGrid(this.current.gameboard.oceanGrid);
+  }
+
+  removeShipFromOceanGrid(type) {
+    this.current.gameboard.remove(type);
+    // this.current.gameboard.printGrid(this.current.gameboard.oceanGrid);
+  }
+
+  getPlacedShipIndex(type) {
+    return this.current.gameboard.placedShipIndex(type);
   }
 }
