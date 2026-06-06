@@ -139,12 +139,6 @@ document.addEventListener("keydown", (event) => {
 
         ship.x = currentCursor.x - distance.y;
         ship.y = currentCursor.y - distance.x;
-
-        // ship.x = currentCursor.x - distance.y + "px";
-        // ship.y = currentCursor.y - distance.x + "px";
-
-        // ship.x = ship.dom.style.left;
-        // ship.y = ship.dom.style.top;
       } else {
         ship.alignment = "h";
         let shipWidth = ship.dom.getBoundingClientRect().width + "px";
@@ -174,6 +168,8 @@ document.addEventListener("keydown", (event) => {
         ship.x = currentCursor.x - distance.y;
         ship.y = currentCursor.y - distance.x;
       }
+
+      paintGridCells();
     }
   }
 });
@@ -196,6 +192,10 @@ document.addEventListener("mousemove", (event) => {
   ship.dom.style.left = ship.x + distance.x + "px";
   ship.dom.style.top = ship.y + distance.y + "px";
 
+  paintGridCells();
+});
+
+function paintGridCells() {
   const shipImg = ship.dom.querySelector("img");
 
   const shipUpperX = shipImg.getBoundingClientRect().left;
@@ -210,58 +210,90 @@ document.addEventListener("mousemove", (event) => {
     shipLowerX <= lowerX &&
     shipLowerY <= lowerY
   ) {
-    let shipStern = {
-      x: shipUpperX,
-      y: shipUpperY + shipImg.getBoundingClientRect().height / 2,
-    };
+    if (ship.alignment === "h") {
+      let shipStern = {
+        x: shipUpperX,
+        y: shipUpperY + shipImg.getBoundingClientRect().height / 2,
+      };
 
-    let minIndex;
-    let min = Number.MAX_VALUE;
-    for (let row = 0; row <= 9; row++) {
-      for (let col = 0; col <= 9; col++) {
-        let index = row * 10 + col;
-        let oceanCell = {
-          x: oceanCells[index].getBoundingClientRect().left,
-          y: oceanCells[index].getBoundingClientRect().top,
-        };
-        if (oceanCell.x <= shipStern.x && oceanCell.y <= shipStern.y) {
-          let minDistance = Math.hypot(
-            shipStern.x - oceanCell.x,
-            shipStern.y - oceanCell.y,
-          );
-          if (minDistance <= min) {
-            minIndex = index;
-            min = minDistance;
+      let minIndex;
+      let min = Number.MAX_VALUE;
+      for (let row = 0; row <= 9; row++) {
+        for (let col = 0; col <= 9; col++) {
+          let index = row * 10 + col;
+          let oceanCell = {
+            x: oceanCells[index].getBoundingClientRect().left,
+            y: oceanCells[index].getBoundingClientRect().top,
+          };
+          if (oceanCell.x <= shipStern.x && oceanCell.y <= shipStern.y) {
+            let minDistance = Math.hypot(
+              shipStern.x - oceanCell.x,
+              shipStern.y - oceanCell.y,
+            );
+            if (minDistance <= min) {
+              minIndex = index;
+              min = minDistance;
+            }
           }
         }
       }
-    }
 
-    for (let i = 0; i <= 99; i++) {
-      if (i >= minIndex && i < minIndex + ship.length) {
-        oceanCells[i].style.backgroundColor = "red";
-      } else {
-        oceanCells[i].style.backgroundColor = "white";
+      for (let i = 0; i <= 99; i++) {
+        if (i >= minIndex && i < minIndex + ship.length) {
+          oceanCells[i].style.backgroundColor = "red";
+        } else {
+          oceanCells[i].style.backgroundColor = "white";
+        }
+      }
+    } else {
+      let shipProw = {
+        x: shipUpperX + shipImg.getBoundingClientRect().width / 2,
+        y: shipUpperY,
+      };
+      let minIndex;
+      let min = Number.MAX_VALUE;
+      for (let row = 0; row <= 9; row++) {
+        for (let col = 0; col <= 9; col++) {
+          let index = row * 10 + col;
+          let oceanCell = {
+            x: oceanCells[index].getBoundingClientRect().left,
+            y: oceanCells[index].getBoundingClientRect().top,
+          };
+          if (oceanCell.x <= shipProw.x && oceanCell.y <= shipProw.y) {
+            let minDistance = Math.hypot(
+              shipProw.x - oceanCell.x,
+              shipProw.y - oceanCell.y,
+            );
+            if (minDistance <= min) {
+              minIndex = index;
+              min = minDistance;
+            }
+          }
+        }
+      }
+
+      let shipIndices = [];
+
+      for (let i = 0; i < ship.length; i++) {
+        shipIndices.push(minIndex + i * 10);
+      }
+
+      for (let i = 0; i <= 99; i++) {
+        if (shipIndices.includes(i)) {
+          oceanCells[i].style.backgroundColor = "red";
+        } else {
+          oceanCells[i].style.backgroundColor = "white";
+        }
       }
     }
     inside = true;
-
-    // console.log("shipUpperX:" + shipUpperX);
-    // console.log("shipUpperY:" + shipUpperY);
-    // console.log("shipLowerX:" + shipLowerX);
-    // console.log("shipLowerY:" + shipLowerY);
-    // console.log("upperX:" + upperX);
-    // console.log("upperY:" + upperY);
-    // console.log("lowerX:" + lowerX);
-    // console.log("lowerY:" + lowerY);
-    // console.log("inside");
   } else {
     inside = false;
     for (let i = 0; i <= 99; i++) {
       oceanCells[i].style.backgroundColor = "white";
     }
   }
-});
+}
 
 // cells.forEach((cell) => {
 //   cell.addEventListener("mouseover", (event) => {
