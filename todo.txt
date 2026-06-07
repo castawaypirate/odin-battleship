@@ -1,11 +1,13 @@
 backlog:
-- place ships on ocean grid (and overlaps)
 - lock ships so they cant move when game starts and remove cursor effects
+- implement hit/miss
 - display hits and misses on both ocean and target grid
-- implement computer player intelligence
+- implement change turn
 - implement hide gameboard feature for 2 real player game
+- implement computer player intelligence
 
 done
 - click (without hold) to lock move ship
 - press space while moving ship to rotate
 - paint ocean grid based on alignment
+- place ships on ocean grid (and overlaps (here something with occupied class and placedShips object of index.js))

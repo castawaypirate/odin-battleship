@@ -57,7 +57,6 @@ export default class GameBoard {
       }
     }
     this.placedShips.push(ship);
-    console.log(this.placedShips);
   }
 
   remove(shipType, placedShipIndex) {
@@ -69,7 +68,6 @@ export default class GameBoard {
       }
     }
     this.placedShips.splice(placedShipIndex, 1);
-    console.log(this.placedShips);
   }
 
   placedShipIndex(shipType) {

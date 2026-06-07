@@ -39,6 +39,8 @@ let targetGrid;
 let target = document.querySelector(".target");
 let oceanGrid;
 let ocean = document.querySelector(".ocean");
+let placedShips = {};
+let overlaps = false;
 
 renderGameBoard();
 
@@ -117,11 +119,16 @@ document.addEventListener("mousedown", (event) => {
     let placedShipIndex = controller.getPlacedShipIndex(parseInt(ship.type));
     if (placedShipIndex !== -1) {
       controller.removeShipFromOceanGrid(parseInt(ship.type), placedShipIndex);
+      // remove occupied class and placed ship from placedShips
+      for (let cell of placedShips[parseInt(ship.type)]) {
+        cell.classList.remove("occupied");
+      }
+      delete placedShips[parseInt(ship.type)];
       // paint cells in case the user tries to lift ship which is already placed
       paintGridCells();
     }
   } else if (ship.dom !== null) {
-    if (inside) {
+    if (inside && !overlaps) {
       controller.placeShipOnOceanGrid(
         parseInt(ship.type),
         ship.length,
@@ -132,6 +139,7 @@ document.addEventListener("mousedown", (event) => {
       // center ships inside the cells that containing it
       let index = start[0] * 10 + start[1];
       let startCell = oceanCells[index];
+      let occupiedCells = [];
 
       let container = null;
       if (ship.alignment === "h") {
@@ -139,11 +147,19 @@ document.addEventListener("mousedown", (event) => {
           height: startCell.getBoundingClientRect().height,
           width: startCell.getBoundingClientRect().width * ship.length,
         };
+
+        for (let i = 0; i < ship.length; i++) {
+          occupiedCells.push(oceanCells[index + i]);
+        }
       } else {
         container = {
           height: startCell.getBoundingClientRect().height * ship.length,
           width: startCell.getBoundingClientRect().width,
         };
+
+        for (let i = 0; i < ship.length; i++) {
+          occupiedCells.push(oceanCells[index + i * 10]);
+        }
       }
 
       let shipImgHeight = ship.dom
@@ -183,6 +199,12 @@ document.addEventListener("mousedown", (event) => {
       for (let i = 0; i <= 99; i++) {
         oceanCells[i].style.backgroundColor = "white";
       }
+
+      for (let cell of occupiedCells) {
+        cell.classList.add("occupied");
+      }
+      placedShips[parseInt(ship.type)] = occupiedCells;
+
       ship = {
         dom: null,
         type: null,
@@ -256,7 +278,6 @@ document.addEventListener("keydown", (event) => {
         ship.x = currentCursor.x - distance.y;
         ship.y = currentCursor.y - distance.x;
       }
-
       paintGridCells();
     }
   }
@@ -329,10 +350,25 @@ function paintGridCells() {
         }
       }
 
-      for (let i = 0; i <= 99; i++) {
-        if (i >= minIndex && i < minIndex + ship.length) {
-          oceanCells[i].style.backgroundColor = "red";
-        } else {
+      overlaps = false;
+      for (let i = 0; i < ship.length; i++) {
+        let index = start[0] * 10 + start[1] + i;
+        if (oceanCells[index].classList.contains("occupied")) {
+          overlaps = true;
+          break;
+        }
+      }
+
+      if (!overlaps) {
+        for (let i = 0; i <= 99; i++) {
+          if (i >= minIndex && i < minIndex + ship.length) {
+            oceanCells[i].style.backgroundColor = "red";
+          } else {
+            oceanCells[i].style.backgroundColor = "white";
+          }
+        }
+      } else {
+        for (let i = 0; i <= 99; i++) {
           oceanCells[i].style.backgroundColor = "white";
         }
       }
@@ -367,16 +403,31 @@ function paintGridCells() {
         }
       }
 
-      let shipIndices = [];
-
+      overlaps = false;
       for (let i = 0; i < ship.length; i++) {
-        shipIndices.push(minIndex + i * 10);
+        let index = start[0] * 10 + start[1] + i * 10;
+        if (oceanCells[index].classList.contains("occupied")) {
+          overlaps = true;
+          break;
+        }
       }
 
-      for (let i = 0; i <= 99; i++) {
-        if (shipIndices.includes(i)) {
-          oceanCells[i].style.backgroundColor = "red";
-        } else {
+      if (!overlaps) {
+        let shipIndices = [];
+
+        for (let i = 0; i < ship.length; i++) {
+          shipIndices.push(minIndex + i * 10);
+        }
+
+        for (let i = 0; i <= 99; i++) {
+          if (shipIndices.includes(i)) {
+            oceanCells[i].style.backgroundColor = "red";
+          } else {
+            oceanCells[i].style.backgroundColor = "white";
+          }
+        }
+      } else {
+        for (let i = 0; i <= 99; i++) {
           oceanCells[i].style.backgroundColor = "white";
         }
       }
