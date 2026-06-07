@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Oswald:wght@400;600&display=swap");
+
 * {
   margin: 0;
   padding: 0;
@@ -8,10 +10,78 @@ h1 {
   margin: 1rem;
 }
 
+body {
+  font-family: "Oswald", sans-serif;
+}
+
+h1,
+h2 {
+  font-family: "Black Ops One", cursive;
+  letter-spacing: 2px;
+}
+
+dialog {
+  margin: auto;
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 2rem auto;
+    max-width: 70ch;
+  }
+
+  .tabs label {
+    cursor: pointer;
+    display: block;
+    font-weight: 600;
+    margin-right: 0.3rem;
+    order: initial;
+    padding: 1rem 2rem;
+    /* transition: background ease 0.3s; */
+    width: 100%;
+  }
+
+  .tabs .tab-content {
+    display: none;
+    flex-grow: 1;
+    padding: 1rem;
+    width: 100%;
+  }
+
+  .tabs input[type="radio"] {
+    display: none;
+  }
+
+  /* .tabs input[type="radio"]:checked + label { */
+  /*   background: var(--secondary-bg-color); */
+  /*   color: var(--primary-text-color); */
+  /* } */
+
+  .tabs input[type="radio"]:checked + label + .tab-content {
+    display: block;
+  }
+
+  @media (min-width: 10em) {
+    .tabs .tab-content {
+      order: 99;
+    }
+
+    .tabs label {
+      order: 1;
+    }
+
+    .tabs label {
+      margin-right: 0.3rem;
+      margin-top: 0;
+      width: auto;
+    }
+  }
+}
+
 .gameboard {
   display: grid;
-  grid-template-columns: min-content 1fr;
-  gap: 1rem;
+  grid-template-columns: min-content min-content 1fr;
+  gap: 5rem;
   margin: 1rem;
 }
 
@@ -49,6 +119,10 @@ h1 {
   gap: 1rem;
 }
 
+.grids h2 {
+  margin-top: 1rem;
+}
+
 .target,
 .ocean {
   display: grid;
@@ -57,6 +131,13 @@ h1 {
   overflow: hidden;
   width: fit-content;
   height: fit-content;
+}
+
+.awaiting-fire {
+  &:hover {
+    background-color: red;
+    cursor: crosshair;
+  }
 }
 
 .grid-cell {
@@ -85,4 +166,35 @@ h1 {
 
 .letter {
   border-right: 1px solid black;
+}
+
+.button-container {
+  margin: 1rem;
+  button {
+    font-family: inherit;
+    font-size: 1.2rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    background-color: transparent;
+    padding: 12px 30px;
+
+    border-radius: 0;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  button:hover {
+    background-color: black;
+    color: white;
+  }
+
+  button:disabled {
+    border: 1px solid #999999;
+    background-color: #cccccc;
+    color: #666666;
+    opacity: 0.8;
+    cursor: not-allowed !important;
+  }
 }

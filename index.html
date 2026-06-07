@@ -10,8 +10,42 @@
   </head>
   <body>
     <div class="container">
-      <h1>Odin Battleship</h1>
+      <dialog id="game-dialog">
+        <div class="tabs">
+          <input type="radio" name="tabs" id="versus-tab" checked="checked" />
+          <label for="versus-tab">Versus</label>
+          <div class="tab-content">
+            <form>
+              <p>
+                <label> Commander one: </label>
+                <input type="text" name="player-one" value="" />
+              </p>
+              <p>
+                <label> Commander two: </label>
+                <input type="text" name="player-two" value="" />
+              </p>
+              <div>
+                <button id="confirm-versus">Ready</button>
+              </div>
+            </form>
+          </div>
 
+          <input type="radio" name="tabs" id="ai-tab" />
+          <label for="ai-tab">AI</label>
+          <div class="tab-content">
+            <form>
+              <p>
+                <label>Commander one:</label>
+                <input type="text" name="player-one" value="" />
+              </p>
+              <div>
+                <button id="confirm-ai">Ready</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </dialog>
+      <h1>Odin Battleship</h1>
       <div class="gameboard">
         <div class="placeholder">
           <div></div>
@@ -42,6 +76,20 @@
           <h2>Ocean Grid</h2>
           <div class="ocean"></div>
         </div>
+        <div class="logs">
+          <h2>Logs</h2>
+          <div class="log-reports">
+            <p>Place ships to start the game.</p>
+            <p>
+              Click a ship to move it. Click again to place it on the ocean
+              grid.
+            </p>
+            <p>Press SPACE while moving to rotate.</p>
+          </div>
+        </div>
+      </div>
+      <div class="button-container">
+        <button id="game-button" type="button"></button>
       </div>
     </div>
   </body>

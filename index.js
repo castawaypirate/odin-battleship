@@ -4,12 +4,17 @@ import { PlayerType } from "./player-type.js";
 const controller = new GameController();
 controller.newGame(PlayerType.Real, PlayerType.Real);
 
+const gameButton = document.querySelector("#game-button");
+const gameDialog = document.querySelector("#game-dialog");
+
 function renderGameBoard() {
   targetGrid = controller.getCurrentGameBoard().targetGrid;
   oceanGrid = controller.getCurrentGameBoard().oceanGrid;
 
   renderGrid(target, targetGrid);
   renderGrid(ocean, oceanGrid);
+
+  gameButton.textContent = "New Game";
 }
 
 function renderGrid(el, grid) {
@@ -44,6 +49,7 @@ let overlaps = false;
 
 renderGameBoard();
 
+const targetCells = target.querySelectorAll(".grid-cell");
 const oceanCells = ocean.querySelectorAll(".grid-cell");
 
 let upperX = oceanCells[0].getBoundingClientRect().left;
@@ -81,7 +87,7 @@ let ship = {
   y: null,
 };
 
-document.addEventListener("mousedown", (event) => {
+function handleShipPlacement(event) {
   if (
     event.target.parentNode.classList &&
     event.target.parentNode.classList.contains("ship") &&
@@ -124,6 +130,10 @@ document.addEventListener("mousedown", (event) => {
         cell.classList.remove("occupied");
       }
       delete placedShips[parseInt(ship.type)];
+
+      if (Object.keys(placedShips).length !== 5) {
+        gameButton.setAttribute("disabled", "");
+      }
       // paint cells in case the user tries to lift ship which is already placed
       paintGridCells();
     }
@@ -205,6 +215,10 @@ document.addEventListener("mousedown", (event) => {
       }
       placedShips[parseInt(ship.type)] = occupiedCells;
 
+      if (Object.keys(placedShips).length === 5) {
+        gameButton.removeAttribute("disabled");
+      }
+
       ship = {
         dom: null,
         type: null,
@@ -215,9 +229,9 @@ document.addEventListener("mousedown", (event) => {
       };
     }
   }
-});
+}
 
-document.addEventListener("keydown", (event) => {
+function handleShipRotation(event) {
   if (event.code === "Space") {
     event.preventDefault();
     if (ship.dom !== null) {
@@ -281,9 +295,9 @@ document.addEventListener("keydown", (event) => {
       paintGridCells();
     }
   }
-});
+}
 
-document.addEventListener("mousemove", (event) => {
+function handleShipDrag(event) {
   if (ship.dom === null) return;
 
   currentCursor = {
@@ -302,7 +316,7 @@ document.addEventListener("mousemove", (event) => {
   ship.dom.style.top = ship.y + distance.y + "px";
 
   paintGridCells();
-});
+}
 
 function paintGridCells() {
   const shipImg = ship.dom.querySelector("img");
@@ -440,3 +454,33 @@ function paintGridCells() {
     }
   }
 }
+
+gameButton.addEventListener("click", newGame);
+
+function newGame() {
+  gameDialog.showModal();
+}
+
+function dontknowyetbutisthefunctionthatusetoplaceships() {
+  document.addEventListener("mousedown", handleShipPlacement);
+  document.addEventListener("keydown", handleShipRotation);
+  document.addEventListener("mousemove", handleShipDrag);
+  gameButton.setAttribute("disabled", "");
+  gameButton.textContent = "Next Commander";
+}
+
+// gameButton.addEventListener("click", () => {
+//   document.removeEventListener("mousedown", handleShipPlacement);
+//   document.removeEventListener("mousemove", handleShipDrag);
+//   document.removeEventListener("keydown", handleShipRotation);
+//   let ships = document.querySelectorAll(".ship");
+//   for (let ship of ships) {
+//     ship.querySelector("img").style.cursor = "default";
+//   }
+//
+//   for (let cell of targetCells) {
+//     cell.classList.add("awaiting-fire");
+//   }
+//
+//   console.log(controller.getCurrentPlayer());
+// });

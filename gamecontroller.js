@@ -11,8 +11,11 @@ export default class GameController {
     let playerOne = new Player(playerOneType);
     let playerTwo = new Player(playerTwoType);
 
-    // playerOne.gameboard.place(ShipType.Destroyer, 2, "h", [0, 0]);
-    // playerTwo.gameboard.place(ShipType.Destroyer, 2, "h", [0, 0]);
+    // playerOne.gameboard.place(ShipType.Carrier, 5, "h", [0, 0]);
+    // playerOne.gameboard.place(ShipType.Battleship, 4, "h", [1, 0]);
+    // playerOne.gameboard.place(ShipType.Cruiser, 3, "h", [2, 0]);
+    // playerOne.gameboard.place(ShipType.Submarine, 3, "v", [0, 5]);
+    // playerOne.gameboard.place(ShipType.Destroyer, 2, "h", [2, 3]);
 
     this.players.push(playerOne);
     this.players.push(playerTwo);
@@ -31,6 +34,10 @@ export default class GameController {
       oceanGrid: this.current.gameboard.oceanGrid,
       attack,
     };
+  }
+
+  getCurrentPlayer() {
+    return this.current;
   }
 
   getCurrentGameBoard() {
