@@ -5,7 +5,7 @@ export default class GameBoard {
     this.oceanGrid = [];
     this.targetGrid = [];
     this.initialize();
-    this.placedShips = [];
+    this.placedShips = {};
     this.sunkShips = [];
   }
 
@@ -56,10 +56,17 @@ export default class GameBoard {
         this.oceanGrid[x][column] = ship.type;
       }
     }
-    this.placedShips.push(ship);
+    this.placedShips[shipType] = {
+      ship: ship,
+      alignment: alignment,
+      start: start,
+    };
+
+    // console.log(this.placedShips);
   }
 
-  remove(shipType, placedShipIndex) {
+  remove(shipType) {
+    // remove(shipType, placedShipIndex) {
     for (let i = 0; i < this.oceanGrid.length; i++) {
       for (let j = 0; j < this.oceanGrid[i].length; j++) {
         if (this.oceanGrid[i][j] === shipType) {
@@ -67,25 +74,29 @@ export default class GameBoard {
         }
       }
     }
-    this.placedShips.splice(placedShipIndex, 1);
+    // this.placedShips.splice(placedShipIndex, 1);
+
+    delete this.placedShips[shipType];
   }
 
-  placedShipIndex(shipType) {
-    for (let i = 0; i < this.placedShips.length; i++) {
-      if (this.placedShips[i].type === shipType) {
-        return i;
-      }
-    }
-    return -1;
-  }
+  // placedShipIndex(shipType) {
+  //   for (let i = 0; i < this.placedShips.length; i++) {
+  //     if (this.placedShips[i].type === shipType) {
+  //       return i;
+  //     }
+  //   }
+  //   return -1;
+  // }
 
-  getShipByType(shipType) {
-    for (let ship of this.placedShips) {
-      if (ship.type === shipType) {
-        return ship;
-      }
-    }
-    return null;
+  getPlacedShipByType(shipType) {
+    // console.log(this.placedShips);
+    return this.placedShips[shipType];
+    // for (let ship of this.placedShips) {
+    //   if (ship.type === shipType) {
+    //     return ship;
+    //   }
+    // }
+    // return null;
   }
 
   receiveAttack(coordinateX, coordinateY) {
@@ -126,7 +137,8 @@ export default class GameBoard {
     ) {
       throw new Error("Already hit");
     }
-    return this.getShipByType(this.oceanGrid[coordinateX][coordinateY]);
+    return this.getPlacedShipByType(this.oceanGrid[coordinateX][coordinateY])
+      .ship;
   }
 
   allShipsAreSunk() {

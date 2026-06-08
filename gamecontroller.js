@@ -79,7 +79,7 @@ export default class GameController {
     // this.current.gameboard.printGrid(this.current.gameboard.oceanGrid);
   }
 
-  getPlacedShipIndex(type) {
-    return this.current.gameboard.placedShipIndex(type);
+  getPlacedShipByType(type) {
+    return this.current.gameboard.getPlacedShipByType(type);
   }
 }

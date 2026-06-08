@@ -103,7 +103,60 @@ function renderOceanGrid(ocean, grid) {
   renderGrid(ocean, grid);
   oceanCells = ocean.querySelectorAll(".grid-cell");
 
-  // const ships = document.querySelectorAll(".ship");
+  const ships = document.querySelectorAll(".ship");
+  for (let placedType of Object.keys(
+    controller.getCurrentGameBoard().placedShips,
+  )) {
+    let placed = controller.getCurrentGameBoard().placedShips[placedType];
+    let placedDom = Array.from(ships).find((item) => {
+      return item.dataset.shipType === placedType;
+    });
+
+    // controller.placeShipOnOceanGrid(
+    //   placedType,
+    //   placed.ship.length,
+    //   placed.alignment,
+    //   placed.start,
+    // );
+    //
+
+    // console.log(placedDom);
+    console.log(placed);
+
+    ship = {
+      dom: placedDom,
+      type: placedType,
+      length: placed.ship.length,
+      alignment: placed.alignment,
+    };
+
+    ship.dom.style.position = "absolute";
+
+    if (ship.alignment === "v") {
+      let shipWidth = ship.dom.getBoundingClientRect().width + "px";
+      ship.dom.style.width = ship.dom.getBoundingClientRect().height + "px";
+      ship.dom.style.height = shipWidth;
+
+      const shipImg = ship.dom.querySelector("img");
+      shipImg.style.transform = "rotate(0)";
+    }
+
+    deployShip(ship, placed.start);
+
+    // console.log(placedShips);
+    // console.log(controller.getCurrentGameBoard());
+
+    ship = {
+      dom: null,
+      type: null,
+      length: null,
+      alignment: null,
+      x: null,
+      y: null,
+    };
+  }
+
+  // if (inside && !overlaps) {
 }
 
 function renderGrid(el, grid) {
@@ -164,9 +217,10 @@ function handleShipPlacement(event) {
     event.target.style.cursor = "grabbing";
 
     // remove ship from oceanGrid if it is already placed
-    let placedShipIndex = controller.getPlacedShipIndex(parseInt(ship.type));
-    if (placedShipIndex !== -1) {
-      controller.removeShipFromOceanGrid(parseInt(ship.type), placedShipIndex);
+    let placedShip = controller.getPlacedShipByType(parseInt(ship.type));
+    if (placedShip) {
+      // controller.removeShipFromOceanGrid(parseInt(ship.type), placedShipIndex);
+      controller.removeShipFromOceanGrid(parseInt(ship.type));
       // remove occupied class and placed ship from placedShips
       for (let cell of placedShips[parseInt(ship.type)]) {
         cell.classList.remove("occupied");
@@ -188,78 +242,10 @@ function handleShipPlacement(event) {
         start,
       );
 
-      // center ships inside the cells that containing it
-      let index = start[0] * 10 + start[1];
-      let startCell = oceanCells[index];
-      let occupiedCells = [];
+      deployShip(ship, start, event);
 
-      let container = null;
-      if (ship.alignment === "h") {
-        container = {
-          height: startCell.getBoundingClientRect().height,
-          width: startCell.getBoundingClientRect().width * ship.length,
-        };
-
-        for (let i = 0; i < ship.length; i++) {
-          occupiedCells.push(oceanCells[index + i]);
-        }
-      } else {
-        container = {
-          height: startCell.getBoundingClientRect().height * ship.length,
-          width: startCell.getBoundingClientRect().width,
-        };
-
-        for (let i = 0; i < ship.length; i++) {
-          occupiedCells.push(oceanCells[index + i * 10]);
-        }
-      }
-
-      let shipImgHeight = ship.dom
-        .querySelector("img")
-        .getBoundingClientRect().height;
-      let shipDomHeight = ship.dom.getBoundingClientRect().height;
-      let shipHeigthMargin = (shipDomHeight - shipImgHeight) / 2;
-
-      let heightMargin = (container.height - shipImgHeight) / 2;
-
-      ship.dom.style.top =
-        startCell.getBoundingClientRect().top +
-        heightMargin -
-        shipHeigthMargin +
-        "px";
-
-      let shipImgWidth = ship.dom
-        .querySelector("img")
-        .getBoundingClientRect().width;
-
-      let shipDomWidth = ship.dom.getBoundingClientRect().width;
-      let shipWidthMargin = (shipDomWidth - shipImgWidth) / 2;
-
-      let widthMargin = (container.width - shipImgWidth) / 2;
-
-      ship.dom.style.left =
-        startCell.getBoundingClientRect().left +
-        widthMargin -
-        shipWidthMargin +
-        "px";
-
-      event.target.style.cursor = "grab";
-      inside = false;
-      isDragging = false;
-      start = [];
-
-      for (let i = 0; i <= 99; i++) {
-        oceanCells[i].style.backgroundColor = "white";
-      }
-
-      for (let cell of occupiedCells) {
-        cell.classList.add("occupied");
-      }
-      placedShips[parseInt(ship.type)] = occupiedCells;
-
-      if (Object.keys(placedShips).length === 5) {
-        gameButton.removeAttribute("disabled");
-      }
+      // console.log(placedShips);
+      // console.log(controller.getCurrentGameBoard());
 
       ship = {
         dom: null,
@@ -270,6 +256,84 @@ function handleShipPlacement(event) {
         y: null,
       };
     }
+  }
+}
+
+function deployShip(ship, start, event = null) {
+  // center ships inside the cells that containing it
+  let index = start[0] * 10 + start[1];
+  let startCell = oceanCells[index];
+  let occupiedCells = [];
+
+  let container = null;
+  if (ship.alignment === "h") {
+    container = {
+      height: startCell.getBoundingClientRect().height,
+      width: startCell.getBoundingClientRect().width * ship.length,
+    };
+
+    for (let i = 0; i < ship.length; i++) {
+      occupiedCells.push(oceanCells[index + i]);
+    }
+  } else {
+    container = {
+      height: startCell.getBoundingClientRect().height * ship.length,
+      width: startCell.getBoundingClientRect().width,
+    };
+
+    for (let i = 0; i < ship.length; i++) {
+      occupiedCells.push(oceanCells[index + i * 10]);
+    }
+  }
+
+  let shipImgHeight = ship.dom
+    .querySelector("img")
+    .getBoundingClientRect().height;
+  let shipDomHeight = ship.dom.getBoundingClientRect().height;
+  let shipHeigthMargin = (shipDomHeight - shipImgHeight) / 2;
+
+  let heightMargin = (container.height - shipImgHeight) / 2;
+
+  ship.dom.style.top =
+    startCell.getBoundingClientRect().top +
+    heightMargin -
+    shipHeigthMargin +
+    "px";
+
+  let shipImgWidth = ship.dom
+    .querySelector("img")
+    .getBoundingClientRect().width;
+
+  let shipDomWidth = ship.dom.getBoundingClientRect().width;
+  let shipWidthMargin = (shipDomWidth - shipImgWidth) / 2;
+
+  let widthMargin = (container.width - shipImgWidth) / 2;
+
+  ship.dom.style.left =
+    startCell.getBoundingClientRect().left +
+    widthMargin -
+    shipWidthMargin +
+    "px";
+
+  if (event) {
+    event.target.style.cursor = "grab";
+  }
+  inside = false;
+  isDragging = false;
+  start = [];
+
+  for (let i = 0; i <= 99; i++) {
+    oceanCells[i].style.backgroundColor = "white";
+  }
+
+  for (let cell of occupiedCells) {
+    cell.classList.add("occupied");
+  }
+  placedShips[parseInt(ship.type)] = occupiedCells;
+
+  // enable next commander button if first player placed ships, what happens if then second player places ships
+  if (Object.keys(placedShips).length === 5) {
+    gameButton.removeAttribute("disabled");
   }
 }
 
