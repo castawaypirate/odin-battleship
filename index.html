@@ -4,6 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Odin Battleship</title>
+
+    <style>
+      body {
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      body.is-loaded {
+        visibility: visible;
+        opacity: 1;
+        transition: opacity 0.2s ease-in;
+      }
+
+      .is-hidden {
+        display: none !important;
+      }
+    </style>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Oswald:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
     <link rel="icon" type="image/x-icon" href="./favicon.ico" />
     <link href="styles.css" rel="stylesheet" />
     <script type="module" src="./index.js"></script>
@@ -15,38 +39,37 @@
           <input type="radio" name="tabs" id="versus-tab" checked="checked" />
           <label for="versus-tab">Versus</label>
           <div class="tab-content">
-            <form>
-              <p>
+            <form id="versus-form">
+              <div class="form-control">
                 <label> Commander one: </label>
-                <input type="text" name="player-one" value="" />
-              </p>
-              <p>
+                <input required type="text" name="player-one" value="" />
+              </div>
+              <div class="form-control">
                 <label> Commander two: </label>
-                <input type="text" name="player-two" value="" />
-              </p>
+                <input required type="text" name="player-two" value="" />
+              </div>
               <div>
-                <button id="confirm-versus">Ready</button>
+                <button type="submit" id="confirm-versus">Ready</button>
               </div>
             </form>
           </div>
-
           <input type="radio" name="tabs" id="ai-tab" />
           <label for="ai-tab">AI</label>
           <div class="tab-content">
-            <form>
-              <p>
-                <label>Commander one:</label>
-                <input type="text" name="player-one" value="" />
-              </p>
+            <form id="ai-form">
+              <div class="form-control">
+                <label> Commander one: </label>
+                <input required type="text" name="player-one" value="" />
+              </div>
               <div>
-                <button id="confirm-ai">Ready</button>
+                <button type="submit" id="confirm-ai">Ready</button>
               </div>
             </form>
           </div>
         </div>
       </dialog>
       <h1>Odin Battleship</h1>
-      <div class="gameboard">
+      <div class="gameboard is-hidden">
         <div class="placeholder">
           <div></div>
           <div class="ships">

@@ -1,5 +1,5 @@
 import Player from "./player.js";
-import { ShipType } from "./ship-type.js";
+// import { ShipType } from "./ship-type.js";
 
 export default class GameController {
   constructor() {
@@ -7,9 +7,9 @@ export default class GameController {
     this.current = null;
   }
 
-  newGame(playerOneType, playerTwoType) {
-    let playerOne = new Player(playerOneType);
-    let playerTwo = new Player(playerTwoType);
+  newGame(commanderOne, commanderTwo) {
+    let playerOne = new Player(commanderOne.type, commanderOne.name);
+    let playerTwo = new Player(commanderTwo.type, commanderTwo.name);
 
     // playerOne.gameboard.place(ShipType.Carrier, 5, "h", [0, 0]);
     // playerOne.gameboard.place(ShipType.Battleship, 4, "h", [1, 0]);

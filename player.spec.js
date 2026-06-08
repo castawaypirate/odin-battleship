@@ -9,8 +9,8 @@ describe("Player", () => {
   let opponent;
 
   beforeEach(() => {
-    player = new Player(PlayerType.Real);
-    opponent = new Player(PlayerType.Real);
+    player = new Player(PlayerType.Real, "player one");
+    opponent = new Player(PlayerType.Real, "player two");
   });
 
   it("player gameboard array zeros when initialized", () => {

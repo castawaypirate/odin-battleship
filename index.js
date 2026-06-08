@@ -1,44 +1,19 @@
 import GameController from "./gamecontroller.js";
 import { PlayerType } from "./player-type.js";
 
+window.addEventListener("load", () => {
+  document.body.classList.add("is-loaded");
+});
+
 const controller = new GameController();
-controller.newGame(PlayerType.Real, PlayerType.Real);
+// controller.newGame(
+//   { type: PlayerType.Real, name: "player one" },
+//   { type: PlayerType.Real, name: "player two" },
+// );
 
 const gameButton = document.querySelector("#game-button");
+gameButton.textContent = "New Game";
 const gameDialog = document.querySelector("#game-dialog");
-
-function renderGameBoard() {
-  targetGrid = controller.getCurrentGameBoard().targetGrid;
-  oceanGrid = controller.getCurrentGameBoard().oceanGrid;
-
-  renderGrid(target, targetGrid);
-  renderGrid(ocean, oceanGrid);
-
-  gameButton.textContent = "New Game";
-}
-
-function renderGrid(el, grid) {
-  for (let i = 0; i < grid.length + 1; i++) {
-    for (let j = 0; j < grid.length + 1; j++) {
-      const cell = document.createElement("div");
-      if (i === 0 && j === 0) {
-        el.append(cell);
-      } else if (j !== 0 && i === 0) {
-        el.append(cell);
-        cell.classList.add("number");
-        cell.textContent = j;
-        el.append(cell);
-      } else if (j === 0 && i !== 0) {
-        cell.classList.add("letter");
-        cell.textContent = String.fromCharCode(i + 64);
-        el.append(cell);
-      } else {
-        cell.classList.add("grid-cell");
-        el.append(cell);
-      }
-    }
-  }
-}
 
 let targetGrid;
 let target = document.querySelector(".target");
@@ -47,20 +22,16 @@ let ocean = document.querySelector(".ocean");
 let placedShips = {};
 let overlaps = false;
 
-renderGameBoard();
+// renderGameBoard();
 
-const targetCells = target.querySelectorAll(".grid-cell");
-const oceanCells = ocean.querySelectorAll(".grid-cell");
+let targetCells;
+let oceanCells;
 
-let upperX = oceanCells[0].getBoundingClientRect().left;
-let upperY = oceanCells[0].getBoundingClientRect().top;
+let upperX;
+let upperY;
 
-let lowerX =
-  oceanCells[oceanCells.length - 1].getBoundingClientRect().left +
-  oceanCells[oceanCells.length - 1].getBoundingClientRect().width;
-let lowerY =
-  oceanCells[oceanCells.length - 1].getBoundingClientRect().top +
-  oceanCells[oceanCells.length - 1].getBoundingClientRect().height;
+let lowerX;
+let lowerY;
 
 let start = [];
 // const ships = document.querySelectorAll(".ship");
@@ -86,6 +57,51 @@ let ship = {
   x: null,
   y: null,
 };
+
+function renderGameBoard() {
+  document.querySelector(".gameboard").classList.remove("is-hidden");
+  targetGrid = controller.getCurrentGameBoard().targetGrid;
+  oceanGrid = controller.getCurrentGameBoard().oceanGrid;
+
+  renderGrid(target, targetGrid);
+  renderGrid(ocean, oceanGrid);
+
+  targetCells = target.querySelectorAll(".grid-cell");
+  oceanCells = ocean.querySelectorAll(".grid-cell");
+
+  upperX = oceanCells[0].getBoundingClientRect().left;
+  upperY = oceanCells[0].getBoundingClientRect().top;
+
+  lowerX =
+    oceanCells[oceanCells.length - 1].getBoundingClientRect().left +
+    oceanCells[oceanCells.length - 1].getBoundingClientRect().width;
+  lowerY =
+    oceanCells[oceanCells.length - 1].getBoundingClientRect().top +
+    oceanCells[oceanCells.length - 1].getBoundingClientRect().height;
+}
+
+function renderGrid(el, grid) {
+  for (let i = 0; i < grid.length + 1; i++) {
+    for (let j = 0; j < grid.length + 1; j++) {
+      const cell = document.createElement("div");
+      if (i === 0 && j === 0) {
+        el.append(cell);
+      } else if (j !== 0 && i === 0) {
+        el.append(cell);
+        cell.classList.add("number");
+        cell.textContent = j;
+        el.append(cell);
+      } else if (j === 0 && i !== 0) {
+        cell.classList.add("letter");
+        cell.textContent = String.fromCharCode(i + 64);
+        el.append(cell);
+      } else {
+        cell.classList.add("grid-cell");
+        el.append(cell);
+      }
+    }
+  }
+}
 
 function handleShipPlacement(event) {
   if (
@@ -461,12 +477,29 @@ function newGame() {
   gameDialog.showModal();
 }
 
-function dontknowyetbutisthefunctionthatusetoplaceships() {
+document
+  .querySelector("#versus-form")
+  .addEventListener("submit", function (event) {
+    event.preventDefault();
+    const formData = new FormData(this);
+    controller.newGame(
+      { type: PlayerType.Real, name: formData.get("player-one") },
+      { type: PlayerType.Real, name: formData.get("player-two") },
+    );
+
+    gameDialog.close();
+    renderGameBoard();
+
+    enableCommanderTurn();
+  });
+
+function enableCommanderTurn() {
   document.addEventListener("mousedown", handleShipPlacement);
   document.addEventListener("keydown", handleShipRotation);
   document.addEventListener("mousemove", handleShipDrag);
   gameButton.setAttribute("disabled", "");
   gameButton.textContent = "Next Commander";
+  // remove event listener from new game button
 }
 
 // gameButton.addEventListener("click", () => {

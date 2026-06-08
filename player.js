@@ -2,8 +2,9 @@ import GameBoard from "./gameboard.js";
 import { ShipType } from "./ship-type.js";
 
 export default class Player {
-  constructor(type) {
+  constructor(type, name) {
     this.type = type;
+    this.name = name;
     this.gameboard = new GameBoard();
   }
 
