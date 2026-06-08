@@ -19,8 +19,6 @@ h2 {
 }
 
 dialog {
-  padding: 0 !important;
-  border-radius: 0;
   margin: auto;
 
   .tabs {
@@ -186,7 +184,60 @@ dialog {
   height: 35px;
   border-right: 1px solid black;
   border-bottom: 1px solid black;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  .hit {
+    color: red;
+  }
+
+  .miss {
+    color: gray;
+  }
 }
+
+/* .hit { */
+/*   position: relative; */
+/* } */
+/**/
+/* .hit:after { */
+/*   content: "\d7"; */
+/*   font-size: 500px; */
+/*   color: red; */
+/*   /* color: #fff; */
+*/
+/*   /* line-height: 3px; */ */
+/*   text-align: center; */
+/*   position: absolute; */
+/**/
+/*   /* The Modern Way to make it stretch exactly to the edges: */ */
+/*   inset: 0; */
+/* } */
+/**/
+/* .miss { */
+/* } */
+
+/* div { */
+/*   height: 100px; */
+/*   width: 100px; */
+/*   background-color: #fa6900; */
+/*   border-radius: 5px; */
+/* } */
+
+/* div:after { */
+/*   position: absolute; */
+/*   top: 0; */
+/*   bottom: 0; */
+/*   left: 0; */
+/*   right: 0; */
+/*   content: "\d7"; */
+/*   font-size: 100px; */
+/*   color: #fff; */
+/*   line-height: 100px; */
+/*   text-align: center; */
+/* } */
 
 .occupied {
   background-color: white !important;

@@ -1,5 +1,5 @@
 import Player from "./player.js";
-// import { ShipType } from "./ship-type.js";
+import { ShipType } from "./ship-type.js";
 
 export default class GameController {
   constructor() {
@@ -11,11 +11,36 @@ export default class GameController {
     let playerOne = new Player(commanderOne.type, commanderOne.name);
     let playerTwo = new Player(commanderTwo.type, commanderTwo.name);
 
-    // playerOne.gameboard.place(ShipType.Carrier, 5, "h", [0, 0]);
-    // playerOne.gameboard.place(ShipType.Battleship, 4, "h", [1, 0]);
-    // playerOne.gameboard.place(ShipType.Cruiser, 3, "h", [2, 0]);
-    // playerOne.gameboard.place(ShipType.Submarine, 3, "v", [0, 5]);
-    // playerOne.gameboard.place(ShipType.Destroyer, 2, "h", [2, 3]);
+    playerOne.gameboard.place(ShipType.Carrier, 5, "h", [0, 0]);
+    playerOne.gameboard.place(ShipType.Battleship, 4, "h", [1, 0]);
+    playerOne.gameboard.place(ShipType.Cruiser, 3, "h", [2, 0]);
+    playerOne.gameboard.place(ShipType.Submarine, 3, "v", [0, 5]);
+    playerOne.gameboard.place(ShipType.Destroyer, 2, "h", [2, 3]);
+
+    playerTwo.gameboard.place(ShipType.Carrier, 5, "h", [0, 0]);
+    playerTwo.gameboard.place(ShipType.Battleship, 4, "h", [1, 0]);
+    playerTwo.gameboard.place(ShipType.Cruiser, 3, "h", [2, 0]);
+    playerTwo.gameboard.place(ShipType.Submarine, 3, "v", [0, 5]);
+    playerTwo.gameboard.place(ShipType.Destroyer, 2, "h", [2, 3]);
+
+    let hit = playerOne.gameboard.receiveAttack(0, 0);
+    if (hit) {
+      playerTwo.gameboard.targetGrid[0][0] = 6;
+    }
+    let miss = playerOne.gameboard.receiveAttack(9, 0);
+    if (!miss) {
+      playerTwo.gameboard.targetGrid[9][0] = 7;
+    }
+
+    hit = playerTwo.gameboard.receiveAttack(0, 0);
+    if (hit) {
+      playerOne.gameboard.targetGrid[0][0] = 6;
+    }
+
+    miss = playerTwo.gameboard.receiveAttack(9, 0);
+    if (!miss) {
+      playerOne.gameboard.targetGrid[9][0] = 7;
+    }
 
     this.players.push(playerOne);
     this.players.push(playerTwo);

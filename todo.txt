@@ -1,5 +1,5 @@
 backlog:
-- dialog for versus and ai mode
+- target and ocean grid are rendered based on the data of the GameBoard class
 - one player places ships, presses button, ui hides, next player places ships, presses button, ui hides, game starts
 - lock ships so they cant move when game starts and remove cursor effects
 - first player turn, first player hits, ui hides (on interval), second player turn, second player hits, repeat
@@ -9,6 +9,7 @@ backlog:
 - implement computer player intelligence
 
 done
+- dialog for versus and ai mode
 - click (without hold) to lock move ship
 - press space while moving ship to rotate
 - paint ocean grid based on alignment

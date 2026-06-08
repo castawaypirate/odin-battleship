@@ -63,11 +63,8 @@ function renderGameBoard() {
   targetGrid = controller.getCurrentGameBoard().targetGrid;
   oceanGrid = controller.getCurrentGameBoard().oceanGrid;
 
-  renderGrid(target, targetGrid);
-  renderGrid(ocean, oceanGrid);
-
-  targetCells = target.querySelectorAll(".grid-cell");
-  oceanCells = ocean.querySelectorAll(".grid-cell");
+  renderTargetGrid(target, targetGrid);
+  renderOceanGrid(ocean, oceanGrid);
 
   upperX = oceanCells[0].getBoundingClientRect().left;
   upperY = oceanCells[0].getBoundingClientRect().top;
@@ -78,6 +75,35 @@ function renderGameBoard() {
   lowerY =
     oceanCells[oceanCells.length - 1].getBoundingClientRect().top +
     oceanCells[oceanCells.length - 1].getBoundingClientRect().height;
+}
+
+function renderTargetGrid(target, grid) {
+  renderGrid(target, grid);
+
+  targetCells = target.querySelectorAll(".grid-cell");
+
+  for (let i = 0; i < grid.length; i++) {
+    for (let j = 0; j < grid[i].length; j++) {
+      if (grid[i][j] === 6) {
+        let index = i * 10 + j;
+        targetCells[index].innerHTML =
+          `<span class="material-symbols-outlined hit">my_location</span>`;
+        // targetCells[index].innerHTML =
+        //   `<span class="material-symbols-outlined">close_small</span>`;
+      } else if (grid[i][j] === 7) {
+        let index = i * 10 + j;
+        targetCells[index].innerHTML =
+          `<span class="material-symbols-outlined miss">circle</span>`;
+      }
+    }
+  }
+}
+
+function renderOceanGrid(ocean, grid) {
+  renderGrid(ocean, grid);
+  oceanCells = ocean.querySelectorAll(".grid-cell");
+
+  // const ships = document.querySelectorAll(".ship");
 }
 
 function renderGrid(el, grid) {
