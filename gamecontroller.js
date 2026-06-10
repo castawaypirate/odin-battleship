@@ -23,7 +23,6 @@ export default class GameController {
     playerTwo.gameboard.place(ShipType.Submarine, 3, "v", [0, 8]);
     playerTwo.gameboard.place(ShipType.Destroyer, 2, "h", [2, 3]);
 
-    // let attack = this.current.declareAttack(coordinateX, coordinateY);
     playerOne.declareAttack(playerTwo, 0, 1);
     playerOne.declareAttack(playerTwo, 8, 1);
 
@@ -48,7 +47,7 @@ export default class GameController {
     //   playerOne.gameboard.targetGrid[9][0] = 7;
     // }
 
-    this.players.push(playerOne);
+    // this.players.push(playerOne);
     this.players.push(playerTwo);
     this.current = playerOne;
   }
@@ -79,8 +78,15 @@ export default class GameController {
   }
 
   getCurrentGameBoard() {
-    // console.log(this.current);
     return this.current.gameboard;
+  }
+
+  currentPlayerDeclaresAttack(coordinateX, coordinateY) {
+    return this.current.declareAttack(
+      this.players[0],
+      coordinateX,
+      coordinateY,
+    );
   }
 
   placeShipOnOceanGrid(type, length, alignment, start) {

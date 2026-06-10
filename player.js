@@ -12,16 +12,18 @@ export default class Player {
     let response = opponent.gameboard.receiveAttack(coordinateX, coordinateY);
     if (response) {
       this.gameboard.targetGrid[coordinateX][coordinateY] = 6;
-      let sunk = this.getShipTypeTitle(response);
-      if (sunk) {
-        return sunk;
+      if (typeof response === "number") {
+        let sunk = this.getShipTypeName(response);
+        if (sunk) {
+          return sunk;
+        }
       }
     } else {
       this.gameboard.targetGrid[coordinateX][coordinateY] = 7;
     }
   }
 
-  getShipTypeTitle(shipType) {
+  getShipTypeName(shipType) {
     let keys = Object.keys(ShipType).reduce(function (acc, key) {
       return ((acc[ShipType[key]] = key), acc);
     }, {});

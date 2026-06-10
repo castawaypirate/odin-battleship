@@ -5,6 +5,7 @@ backlog:
 - first player turn, first player hits, ui hides (on interval), second player turn, second player hits, repeat
 - implement change turn
 - implement computer player intelligence
+- make all components size like it is 90% view at 100% view
 
 done
 - target and ocean grid are rendered based on the data of the GameBoard class

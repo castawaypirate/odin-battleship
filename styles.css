@@ -174,8 +174,8 @@ dialog {
 
 .awaiting-fire {
   &:hover {
-    background-color: red;
-    cursor: crosshair;
+    background-color: red !important;
+    cursor: crosshair !important;
   }
 }
 
@@ -197,10 +197,12 @@ dialog {
   .hit {
     color: red;
     z-index: 1;
+    cursor: default;
   }
 
   .miss {
     color: gray;
+    cursor: default;
   }
 }
 

@@ -84,16 +84,16 @@ function renderTargetGrid(target, grid) {
 
   for (let i = 0; i < grid.length; i++) {
     for (let j = 0; j < grid[i].length; j++) {
+      let index = i * 10 + j;
+      targetCells[index].dataset.row = i;
+      targetCells[index].dataset.col = j;
       if (grid[i][j] === 6) {
-        let index = i * 10 + j;
         targetCells[index].innerHTML =
           `<span class="material-symbols-outlined hit">my_location</span>`;
         targetCells[index].classList.remove("awaiting-fire");
       } else if (grid[i][j] === 7) {
-        let index = i * 10 + j;
         targetCells[index].innerHTML =
           `<span class="material-symbols-outlined miss">circle</span>`;
-
         targetCells[index].classList.remove("awaiting-fire");
       }
     }
@@ -497,7 +497,7 @@ function paintGridCells() {
       if (!overlaps) {
         for (let i = 0; i <= 99; i++) {
           if (i >= minIndex && i < minIndex + ship.length) {
-            oceanCells[i].style.backgroundColor = "red";
+            oceanCells[i].style.backgroundColor = "lime";
           } else {
             oceanCells[i].style.backgroundColor = "white";
           }
@@ -556,7 +556,7 @@ function paintGridCells() {
 
         for (let i = 0; i <= 99; i++) {
           if (shipIndices.includes(i)) {
-            oceanCells[i].style.backgroundColor = "red";
+            oceanCells[i].style.backgroundColor = "lime";
           } else {
             oceanCells[i].style.backgroundColor = "white";
           }
@@ -609,23 +609,20 @@ function initializeFirstCommander() {
   // remove event listener from new game button
 }
 
-function initializeSecondCommander() {
+async function initializeSecondCommander() {
   controller.getNextPlayer();
-  renderGameBoard();
+  // console.log(next);
+  await renderGameBoard();
   gameButton.setAttribute("disabled", "");
   gameButton.textContent = "Battle";
   gameButton.removeEventListener("click", initializeSecondCommander);
   gameButton.addEventListener("click", battle);
 }
 
-function battle() {
+async function battle() {
   document.removeEventListener("mousedown", handleShipPlacement);
   document.removeEventListener("mousemove", handleShipDrag);
   document.removeEventListener("keydown", handleShipRotation);
-  let ships = document.querySelectorAll(".ship");
-  for (let ship of ships) {
-    ship.querySelector("img").style.cursor = "default";
-  }
 
   for (let cell of targetCells) {
     cell.classList.add("awaiting-fire");
@@ -634,18 +631,57 @@ function battle() {
 
   gameButton.removeEventListener("click", battle);
   gameButton.addEventListener("click", nextCommander);
-  nextCommander();
+  await nextCommander();
 }
 
-function nextCommander() {
-  // gameButton.setAttribute("disabled", "");
+async function nextCommander() {
   controller.getNextPlayer();
 
-  console.log(controller.getCurrentGameBoard().targetGrid);
+  // console.log(next);
+  // console.log(controller.getCurrentGameBoard().targetGrid);
   // document.querySelector(".gameboard").classList.add("is-hidden");
 
-  // renderShipsInContainer();
-  renderGameBoard();
+  await renderGameBoard();
+
+  let ships = document.querySelectorAll(".ship");
+  for (let ship of ships) {
+    ship.querySelector("img").style.cursor = "default";
+  }
+
+  // for (let ship of ships) {
+  //   ship.querySelector("img").classList.add("set");
+  // }
+
+  const currentTargetCells = target.querySelectorAll(".grid-cell");
+
+  for (let cell of currentTargetCells) {
+    if (!cell.querySelector("span")) {
+      cell.classList.add("awaiting-fire");
+      cell.addEventListener("click", launchStrike);
+    }
+  }
+  gameButton.setAttribute("disabled", "");
+}
+
+async function launchStrike(event) {
+  event.target.removeEventListener("click", launchStrike);
+  let response = controller.currentPlayerDeclaresAttack(
+    event.target.dataset.row,
+    event.target.dataset.col,
+  );
+
+  if (typeof response === "string") {
+    console.log(response);
+  }
+
+  await renderGameBoard();
+
+  let ships = document.querySelectorAll(".ship");
+  for (let ship of ships) {
+    ship.querySelector("img").style.cursor = "default";
+  }
+
+  gameButton.removeAttribute("disabled");
 }
 
 // gameButton.addEventListener("click", () => {
