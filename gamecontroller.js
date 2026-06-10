@@ -20,52 +20,66 @@ export default class GameController {
     playerTwo.gameboard.place(ShipType.Carrier, 5, "h", [0, 0]);
     playerTwo.gameboard.place(ShipType.Battleship, 4, "h", [1, 0]);
     playerTwo.gameboard.place(ShipType.Cruiser, 3, "h", [2, 0]);
-    playerTwo.gameboard.place(ShipType.Submarine, 3, "v", [0, 5]);
+    playerTwo.gameboard.place(ShipType.Submarine, 3, "v", [0, 8]);
     playerTwo.gameboard.place(ShipType.Destroyer, 2, "h", [2, 3]);
 
-    let hit = playerOne.gameboard.receiveAttack(0, 0);
-    if (hit) {
-      playerTwo.gameboard.targetGrid[0][0] = 6;
-    }
-    let miss = playerOne.gameboard.receiveAttack(9, 0);
-    if (!miss) {
-      playerTwo.gameboard.targetGrid[9][0] = 7;
-    }
+    // let attack = this.current.declareAttack(coordinateX, coordinateY);
+    playerOne.declareAttack(playerTwo, 0, 1);
+    playerOne.declareAttack(playerTwo, 8, 1);
 
-    hit = playerTwo.gameboard.receiveAttack(0, 0);
-    if (hit) {
-      playerOne.gameboard.targetGrid[0][0] = 6;
-    }
+    playerTwo.declareAttack(playerOne, 0, 0);
+    playerTwo.declareAttack(playerOne, 9, 0);
 
-    miss = playerTwo.gameboard.receiveAttack(9, 0);
-    if (!miss) {
-      playerOne.gameboard.targetGrid[9][0] = 7;
-    }
+    // let hit = playerOne.gameboard.receiveAttack(0, 0);
+    // if (hit) {
+    //   playerTwo.gameboard.targetGrid[0][0] = 6;
+    // }
+    // let miss = playerOne.gameboard.receiveAttack(9, 0);
+    // if (!miss) {
+    //   playerTwo.gameboard.targetGrid[9][0] = 7;
+    // }
+
+    // hit = playerTwo.gameboard.receiveAttack(0, 1);
+    // if (hit) {
+    //   playerOne.gameboard.targetGrid[0][0] = 6;
+    // }
+    // miss = playerTwo.gameboard.receiveAttack(8, 1);
+    // if (!miss) {
+    //   playerOne.gameboard.targetGrid[9][0] = 7;
+    // }
 
     this.players.push(playerOne);
     this.players.push(playerTwo);
     this.current = playerOne;
   }
 
-  nextPlayerTurn(coordinateX, coordinateY) {
-    this.current = this.players.unshift();
-
-    let attack = this.current.declareAttack(coordinateX, coordinateY);
-
+  getNextPlayer() {
+    let toBeCurrent = this.players.pop();
     this.players.push(this.current);
-
-    return {
-      targetGrid: this.current.gameboard.targetGrid,
-      oceanGrid: this.current.gameboard.oceanGrid,
-      attack,
-    };
+    this.current = toBeCurrent;
+    return this.current;
   }
+
+  // nextPlayerTurn(coordinateX, coordinateY) {
+  //   // this.current = this.players.unshift();
+  //
+  //   let attack = this.current.declareAttack(coordinateX, coordinateY);
+  //
+  //   this.players.push(this.current);
+  //
+  //   return {
+  //     targetGrid: this.current.gameboard.targetGrid,
+  //     oceanGrid: this.current.gameboard.oceanGrid,
+  //     attack,
+  //   };
+  // }
 
   getCurrentPlayer() {
     return this.current;
   }
 
   getCurrentGameBoard() {
+    // console.log(this.current);
     return this.current.gameboard;
   }
 

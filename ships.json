@@ -1,0 +1,28 @@
+[
+  {
+    "name": "Carrier",
+    "type": 1,
+    "length": 5
+  },
+  {
+    "name": "Battleship",
+    "type": 2,
+    "length": 4
+  },
+  {
+    "name": "Cruiser",
+    "type": 3,
+    "length": 3
+  },
+  {
+    "name": "Submarine",
+    "type": 4,
+    "length": 3
+  },
+  {
+    "name": "Destroyer",
+    "type": 5,
+    "length": 2
+  }
+]
+

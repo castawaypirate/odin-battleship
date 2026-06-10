@@ -1,14 +1,14 @@
 backlog:
-- target and ocean grid are rendered based on the data of the GameBoard class
 - one player places ships, presses button, ui hides, next player places ships, presses button, ui hides, game starts
 - lock ships so they cant move when game starts and remove cursor effects
-- first player turn, first player hits, ui hides (on interval), second player turn, second player hits, repeat
 - implement hit/miss
-- display hits and misses on both ocean and target grid
+- first player turn, first player hits, ui hides (on interval), second player turn, second player hits, repeat
 - implement change turn
 - implement computer player intelligence
 
 done
+- target and ocean grid are rendered based on the data of the GameBoard class
+- display hits and misses on both ocean and target grid
 - dialog for versus and ai mode
 - click (without hold) to lock move ship
 - press space while moving ship to rotate
