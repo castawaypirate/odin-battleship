@@ -1,9 +1,10 @@
 backlog:
-- complete game loop
-- first player turn, first player hits, ui hides (on interval), second player turn, second player hits, repeat
 - implement computer player intelligence
+- add/fix tests where necessary
 
 done
+- first player turn, first player hits, ui hides (on interval), second player turn, second player hits, repeat
+- complete game loop
 - implement change turn
 - make all components size like it is 90% view at 100% view
 - implement hit/miss

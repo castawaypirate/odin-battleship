@@ -11,6 +11,7 @@ const gameButton = document.querySelector("#game-button");
 gameButton.textContent = "New Game";
 const gameDialog = document.querySelector("#game-dialog");
 const gameOverDialog = document.querySelector("#game-over-dialog");
+const shipsContainer = document.querySelector(".ships-container");
 
 let targetGrid;
 let target = document.querySelector(".target");
@@ -188,7 +189,6 @@ function renderGrid(el, grid) {
 async function renderShips() {
   const response = await fetch("./ships.json");
   const shipsData = await response.json();
-  const shipsContainer = document.querySelector(".ships-container");
   shipsContainer.innerHTML = "";
   for (let sh of shipsData) {
     const div = document.createElement("div");
@@ -608,7 +608,14 @@ function initializeFirstCommander() {
   gameButton.setAttribute("disabled", "");
   gameButton.textContent = "Next Commander";
   gameButton.removeEventListener("click", newGame);
-  gameButton.addEventListener("click", initializeSecondCommander);
+
+  gameButton.addEventListener(
+    "click",
+    () => {
+      hideBoardsForSwap(initializeSecondCommander);
+    },
+    { once: true },
+  );
 
   const log1 = document.createElement("p");
   log1.textContent =
@@ -618,19 +625,31 @@ function initializeFirstCommander() {
   const log3 = document.createElement("p");
   log3.textContent =
     "When you have placed all your ships, press NEXT COMMANDER to allow the other player to place their ships.";
+  const log4 = document.createElement("p");
+  log4.textContent =
+    "After pressing NEXT COMMANDER, the gameboard will be hidden so the players can swap seats. Press READY when the next player is sitting at the screen.";
+
   logs.prepend(log1);
   logs.prepend(log2);
   logs.prepend(log3);
+  logs.prepend(log4);
 }
 
 async function initializeSecondCommander() {
   controller.getNextPlayer();
-  // console.log(next);
   await renderGameBoard();
   gameButton.setAttribute("disabled", "");
   gameButton.textContent = "Battle";
-  gameButton.removeEventListener("click", initializeSecondCommander);
-  gameButton.addEventListener("click", battle);
+  // gameButton.removeEventListener("click", initializeSecondCommander);
+  // gameButton.addEventListener("click", battle);
+
+  gameButton.addEventListener(
+    "click",
+    () => {
+      hideBoardsForSwap(battle);
+    },
+    { once: true },
+  );
 
   const log = document.createElement("p");
   log.textContent =
@@ -656,17 +675,24 @@ async function battle() {
   for (let cell of targetCells) {
     cell.classList.add("awaiting-fire");
   }
-  gameButton.textContent = "Next Commander";
 
-  gameButton.removeEventListener("click", battle);
-  gameButton.addEventListener("click", nextCommander);
+  // gameButton.removeEventListener("click", battle);
+  // gameButton.addEventListener("click", nextCommander);
+
   await nextCommander();
 }
 
 async function nextCommander() {
+  gameButton.textContent = "Next Commander";
+  gameButton.addEventListener(
+    "click",
+    () => {
+      hideBoardsForSwap(nextCommander);
+    },
+    { once: true },
+  );
   controller.getNextPlayer();
 
-  // console.log(next);
   // console.log(controller.getCurrentGameBoard().targetGrid);
   // document.querySelector(".gameboard").classList.add("is-hidden");
 
@@ -737,7 +763,17 @@ async function launchStrike(event) {
   gameButton.removeAttribute("disabled");
 }
 
+function hideBoardsForSwap(onComplete) {
+  target.innerHTML = "";
+  ocean.innerHTML = "";
+  shipsContainer.innerHTML = "";
+  gameButton.textContent = "Ready";
+
+  gameButton.addEventListener("click", onComplete, { once: true });
+}
+
 document.querySelector("#new-game-button").addEventListener("click", () => {
+  logs.innerHTML = "";
   gameOverDialog.close();
   gameDialog.showModal();
 });
