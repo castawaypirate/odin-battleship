@@ -19,7 +19,33 @@ h2 {
   letter-spacing: 2px;
 }
 
-dialog {
+#game-over-dialog {
+  margin: auto;
+  padding: 1rem;
+  p {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  button {
+    font-family: inherit;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    background-color: transparent;
+    padding: 12px 20px;
+    border-radius: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  button:hover {
+    background-color: black;
+    color: white;
+  }
+}
+
+#game-dialog {
   margin: auto;
 
   .tabs {

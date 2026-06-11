@@ -24,6 +24,10 @@ export default class Player {
     return response;
   }
 
+  isDefeated() {
+    return this.gameboard.allShipsAreSunk();
+  }
+
   getShipTypeName(shipType) {
     let keys = Object.keys(ShipType).reduce(function (acc, key) {
       return ((acc[ShipType[key]] = key), acc);

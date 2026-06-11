@@ -142,7 +142,7 @@ export default class GameBoard {
   }
 
   allShipsAreSunk() {
-    if (this.placedShips.length === this.sunkShips.length) {
+    if (Object.keys(this.placedShips).length === this.sunkShips.length) {
       return true;
     }
     return false;

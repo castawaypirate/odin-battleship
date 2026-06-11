@@ -10,6 +10,7 @@ const controller = new GameController();
 const gameButton = document.querySelector("#game-button");
 gameButton.textContent = "New Game";
 const gameDialog = document.querySelector("#game-dialog");
+const gameOverDialog = document.querySelector("#game-over-dialog");
 
 let targetGrid;
 let target = document.querySelector(".target");
@@ -706,8 +707,8 @@ async function launchStrike(event) {
   }
   logs.prepend(log1);
 
-  const log2 = document.createElement("p");
   if (typeof response === "string") {
+    const log2 = document.createElement("p");
     log2.textContent = `Player ${controller.current.name} sank the enemy's ${response}!`;
     logs.prepend(log2);
   }
@@ -719,8 +720,27 @@ async function launchStrike(event) {
     ship.querySelector("img").style.cursor = "default";
   }
 
+  const result = controller.isGameOver();
+  if (result) {
+    const log3 = document.createElement("p");
+    log3.textContent = "Game Over!";
+    logs.prepend(log3);
+
+    const gameResults = gameOverDialog.querySelector(".game-results");
+    gameResults.innerHTML = "";
+    const p = document.createElement("p");
+    p.textContent = `The game is over. The winner is ${result.winner.name} and the loser is ${result.loser.name}.`;
+    gameResults.appendChild(p);
+    gameOverDialog.showModal();
+  }
+
   gameButton.removeAttribute("disabled");
 }
+
+document.querySelector("#new-game-button").addEventListener("click", () => {
+  gameOverDialog.close();
+  gameDialog.showModal();
+});
 
 // gameButton.addEventListener("click", () => {
 //   document.removeEventListener("mousedown", handleShipPlacement);
