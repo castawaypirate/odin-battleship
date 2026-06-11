@@ -1,13 +1,14 @@
 backlog:
-- one player places ships, presses button, ui hides, next player places ships, presses button, ui hides, game starts
-- lock ships so they cant move when game starts and remove cursor effects
-- implement hit/miss
+- complete game loop
 - first player turn, first player hits, ui hides (on interval), second player turn, second player hits, repeat
-- implement change turn
 - implement computer player intelligence
-- make all components size like it is 90% view at 100% view
 
 done
+- implement change turn
+- make all components size like it is 90% view at 100% view
+- implement hit/miss
+- lock ships so they cant move when game starts and remove cursor effects
+- one player places ships, presses button, ui hides, next player places ships, presses button, ui hides, game starts
 - target and ocean grid are rendered based on the data of the GameBoard class
 - display hits and misses on both ocean and target grid
 - dialog for versus and ai mode

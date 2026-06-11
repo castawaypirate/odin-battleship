@@ -11,24 +11,24 @@ export default class GameController {
     let playerOne = new Player(commanderOne.type, commanderOne.name);
     let playerTwo = new Player(commanderTwo.type, commanderTwo.name);
 
-    playerOne.gameboard.place(ShipType.Carrier, 5, "h", [0, 0]);
-    playerOne.gameboard.place(ShipType.Battleship, 4, "h", [1, 0]);
-    playerOne.gameboard.place(ShipType.Cruiser, 3, "h", [2, 0]);
-    playerOne.gameboard.place(ShipType.Submarine, 3, "v", [0, 5]);
-    playerOne.gameboard.place(ShipType.Destroyer, 2, "h", [2, 3]);
-
-    playerTwo.gameboard.place(ShipType.Carrier, 5, "h", [0, 0]);
-    playerTwo.gameboard.place(ShipType.Battleship, 4, "h", [1, 0]);
-    playerTwo.gameboard.place(ShipType.Cruiser, 3, "h", [2, 0]);
-    playerTwo.gameboard.place(ShipType.Submarine, 3, "v", [0, 8]);
-    playerTwo.gameboard.place(ShipType.Destroyer, 2, "h", [2, 3]);
-
-    playerOne.declareAttack(playerTwo, 0, 1);
-    playerOne.declareAttack(playerTwo, 8, 1);
-
-    playerTwo.declareAttack(playerOne, 0, 0);
-    playerTwo.declareAttack(playerOne, 9, 0);
-
+    // playerOne.gameboard.place(ShipType.Carrier, 5, "h", [0, 0]);
+    // playerOne.gameboard.place(ShipType.Battleship, 4, "h", [1, 0]);
+    // playerOne.gameboard.place(ShipType.Cruiser, 3, "h", [2, 0]);
+    // playerOne.gameboard.place(ShipType.Submarine, 3, "v", [0, 5]);
+    // playerOne.gameboard.place(ShipType.Destroyer, 2, "h", [2, 3]);
+    //
+    // playerTwo.gameboard.place(ShipType.Carrier, 5, "h", [0, 0]);
+    // playerTwo.gameboard.place(ShipType.Battleship, 4, "h", [1, 0]);
+    // playerTwo.gameboard.place(ShipType.Cruiser, 3, "h", [2, 0]);
+    // playerTwo.gameboard.place(ShipType.Submarine, 3, "v", [0, 8]);
+    // playerTwo.gameboard.place(ShipType.Destroyer, 2, "h", [2, 3]);
+    //
+    // playerOne.declareAttack(playerTwo, 0, 1);
+    // playerOne.declareAttack(playerTwo, 8, 1);
+    //
+    // playerTwo.declareAttack(playerOne, 0, 0);
+    // playerTwo.declareAttack(playerOne, 9, 0);
+    //
     // let hit = playerOne.gameboard.receiveAttack(0, 0);
     // if (hit) {
     //   playerTwo.gameboard.targetGrid[0][0] = 6;

@@ -18,6 +18,8 @@ let ocean = document.querySelector(".ocean");
 let placedShips;
 let overlaps = false;
 
+let logs = document.querySelector(".log-reports");
+
 let targetCells;
 let oceanCells;
 
@@ -606,7 +608,18 @@ function initializeFirstCommander() {
   gameButton.textContent = "Next Commander";
   gameButton.removeEventListener("click", newGame);
   gameButton.addEventListener("click", initializeSecondCommander);
-  // remove event listener from new game button
+
+  const log1 = document.createElement("p");
+  log1.textContent =
+    "Click a ship to move it. Click again to place it on the ocean grid.";
+  const log2 = document.createElement("p");
+  log2.textContent = "Press SPACE while moving to rotate.";
+  const log3 = document.createElement("p");
+  log3.textContent =
+    "When you have placed all your ships, press NEXT COMMANDER to allow the other player to place their ships.";
+  logs.prepend(log1);
+  logs.prepend(log2);
+  logs.prepend(log3);
 }
 
 async function initializeSecondCommander() {
@@ -617,12 +630,27 @@ async function initializeSecondCommander() {
   gameButton.textContent = "Battle";
   gameButton.removeEventListener("click", initializeSecondCommander);
   gameButton.addEventListener("click", battle);
+
+  const log = document.createElement("p");
+  log.textContent =
+    "When you have placed all your ships, press BATTLE to start the game.";
+  logs.prepend(log);
 }
 
 async function battle() {
   document.removeEventListener("mousedown", handleShipPlacement);
   document.removeEventListener("mousemove", handleShipDrag);
   document.removeEventListener("keydown", handleShipRotation);
+
+  const log1 = document.createElement("p");
+  log1.textContent =
+    "To launch a strike, click on a cell within the opponent's target grid.";
+  const log2 = document.createElement("p");
+  log2.textContent =
+    "After you launch a strike, press NEXT COMMANDER for the other player's turn.";
+
+  logs.prepend(log1);
+  logs.prepend(log2);
 
   for (let cell of targetCells) {
     cell.classList.add("awaiting-fire");
@@ -670,8 +698,18 @@ async function launchStrike(event) {
     event.target.dataset.col,
   );
 
+  const log1 = document.createElement("p");
+  if (response) {
+    log1.textContent = `Player ${controller.current.name} launched an attack on (${String.fromCharCode(parseInt(event.target.dataset.row) + 65)}, ${parseInt(event.target.dataset.col) + 1}) and it was a hit.`;
+  } else {
+    log1.textContent = `Player ${controller.current.name} launched an attack on (${String.fromCharCode(parseInt(event.target.dataset.row) + 65)}, ${parseInt(event.target.dataset.col) + 1}) and it was a miss.`;
+  }
+  logs.prepend(log1);
+
+  const log2 = document.createElement("p");
   if (typeof response === "string") {
-    console.log(response);
+    log2.textContent = `Player ${controller.current.name} sank the enemy's ${response}!`;
+    logs.prepend(log2);
   }
 
   await renderGameBoard();

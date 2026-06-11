@@ -21,6 +21,7 @@ export default class Player {
     } else {
       this.gameboard.targetGrid[coordinateX][coordinateY] = 7;
     }
+    return response;
   }
 
   getShipTypeName(shipType) {
