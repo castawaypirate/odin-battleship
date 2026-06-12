@@ -56,14 +56,10 @@ let ship = {
 };
 
 async function renderGameBoard() {
-  // console.log(controller);
   placedShips = {};
   document.querySelector(".gameboard").classList.remove("is-hidden");
   targetGrid = controller.getCurrentGameBoard().targetGrid;
   oceanGrid = controller.getCurrentGameBoard().oceanGrid;
-
-  // console.log(targetGrid);
-  // console.log(oceanGrid);
 
   await renderShips();
 
@@ -640,8 +636,6 @@ async function initializeSecondCommander() {
   await renderGameBoard();
   gameButton.setAttribute("disabled", "");
   gameButton.textContent = "Battle";
-  // gameButton.removeEventListener("click", initializeSecondCommander);
-  // gameButton.addEventListener("click", battle);
 
   gameButton.addEventListener(
     "click",
@@ -676,9 +670,6 @@ async function battle() {
     cell.classList.add("awaiting-fire");
   }
 
-  // gameButton.removeEventListener("click", battle);
-  // gameButton.addEventListener("click", nextCommander);
-
   await nextCommander();
 }
 
@@ -693,19 +684,12 @@ async function nextCommander() {
   );
   controller.getNextPlayer();
 
-  // console.log(controller.getCurrentGameBoard().targetGrid);
-  // document.querySelector(".gameboard").classList.add("is-hidden");
-
   await renderGameBoard();
 
   let ships = document.querySelectorAll(".ship");
   for (let ship of ships) {
     ship.querySelector("img").style.cursor = "default";
   }
-
-  // for (let ship of ships) {
-  //   ship.querySelector("img").classList.add("set");
-  // }
 
   const currentTargetCells = target.querySelectorAll(".grid-cell");
 
@@ -778,18 +762,18 @@ document.querySelector("#new-game-button").addEventListener("click", () => {
   gameDialog.showModal();
 });
 
-// gameButton.addEventListener("click", () => {
-//   document.removeEventListener("mousedown", handleShipPlacement);
-//   document.removeEventListener("mousemove", handleShipDrag);
-//   document.removeEventListener("keydown", handleShipRotation);
-//   let ships = document.querySelectorAll(".ship");
-//   for (let ship of ships) {
-//     ship.querySelector("img").style.cursor = "default";
-//   }
-//
-//   for (let cell of targetCells) {
-//     cell.classList.add("awaiting-fire");
-//   }
-//
-//   console.log(controller.getCurrentPlayer());
-// });
+document
+  .querySelector("#ai-form")
+  .addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const formData = new FormData(this);
+    await controller.newGameAI({
+      type: PlayerType.Real,
+      name: formData.get("player-one"),
+    });
+
+    gameDialog.close();
+    // await renderGameBoard();
+
+    // initializeFirstCommander();
+  });

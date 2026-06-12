@@ -61,8 +61,6 @@ export default class GameBoard {
       alignment: alignment,
       start: start,
     };
-
-    // console.log(this.placedShips);
   }
 
   remove(shipType) {
@@ -74,29 +72,12 @@ export default class GameBoard {
         }
       }
     }
-    // this.placedShips.splice(placedShipIndex, 1);
 
     delete this.placedShips[shipType];
   }
 
-  // placedShipIndex(shipType) {
-  //   for (let i = 0; i < this.placedShips.length; i++) {
-  //     if (this.placedShips[i].type === shipType) {
-  //       return i;
-  //     }
-  //   }
-  //   return -1;
-  // }
-
   getPlacedShipByType(shipType) {
-    // console.log(this.placedShips);
     return this.placedShips[shipType];
-    // for (let ship of this.placedShips) {
-    //   if (ship.type === shipType) {
-    //     return ship;
-    //   }
-    // }
-    // return null;
   }
 
   receiveAttack(coordinateX, coordinateY) {
@@ -149,9 +130,10 @@ export default class GameBoard {
   }
 
   printGrid(grid) {
+    console.log("  1 2 3 4 5 6 7 8 9 10");
     for (let i = 0; i < grid.length; i++) {
       let gridRow = grid[i];
-      let row = "";
+      let row = `${String.fromCharCode(65 + i)} `;
 
       for (let j = 0; j < gridRow.length; j++) {
         row += `${gridRow[j]} `;
