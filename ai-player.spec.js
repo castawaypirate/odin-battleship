@@ -15,18 +15,28 @@ describe("Player", () => {
   });
 
   it("ai hits placed ship", () => {
-    opponent.gameboard.place(ShipType.Submarine, 3, "h", [1, 1]);
-    // aiPlayer.declareAttack(opponent, 0, 0);
-    // aiPlayer.declareAttack(opponent, 0, 1);
-    aiPlayer.declareAttack(opponent, 1, 2);
-    let att = aiPlayer.plotFiringCoordinates(opponent).split(",");
+    opponent.gameboard.place(ShipType.Submarine, 3, "v", [0, 0]);
+    aiPlayer.declareAttack(opponent, 0, 0);
+
+    console.log("---------------------------------------------");
+    let att = aiPlayer.plotFiringCoordinates().split(",");
     console.log("plot attack :", att);
     aiPlayer.declareAttack(opponent, att[0], att[1]);
-    att = aiPlayer.plotFiringCoordinates(opponent).split(",");
+
+    console.log("---------------------------------------------");
+    att = aiPlayer.plotFiringCoordinates().split(",");
     console.log("plot attack :", att);
     aiPlayer.declareAttack(opponent, att[0], att[1]);
-    att = aiPlayer.plotFiringCoordinates(opponent).split(",");
+
+    console.log("---------------------------------------------");
+    att = aiPlayer.plotFiringCoordinates().split(",");
     console.log("plot attack :", att);
+    aiPlayer.declareAttack(opponent, att[0], att[1]);
+
+    console.log("---------------------------------------------");
+    att = aiPlayer.plotFiringCoordinates().split(",");
+    console.log("plot attack :", att);
+    console.log(aiPlayer.currentTargets);
   });
 
   // it("ai hits horizontally placed ship at the edge of the grid", () => {
