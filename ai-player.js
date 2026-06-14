@@ -14,18 +14,7 @@ export default class AIPlayer extends Player {
         this.availableMoves.add(`${i},${j}`);
       }
     }
-    // this.shipJustSunk = false;
-    let _shipJustSunk = false;
-    Object.defineProperty(this, "shipJustSunk", {
-      get() {
-        return _shipJustSunk;
-      },
-      set(value) {
-        // This will print the exact file and line number that is changing the value!
-        console.trace(`🚨 shipJustSunk is being changed to: ${value}`);
-        _shipJustSunk = value;
-      },
-    });
+    this.shipJustSunk = false;
   }
 
   async setupBoard() {
@@ -138,11 +127,12 @@ export default class AIPlayer extends Player {
         }
         // console.log("checking left");
         // we have check right and now we check left
-        // each time go and find the most left target we hit
+        // each time go and find the most left target we hit at the same row
         let min = lastAttack.split(",")[1];
+        let row = lastAttack.split(",")[0];
         for (const attack of [...this.currentTargets].reverse()) {
-          if (attack.split(",")[1] <= min) {
-            // lastHitArr here contains strings and not integers but comparison is still valid
+          if (attack.split(",")[1] <= min && row === attack.split(",")[0]) {
+            // lastAttack and currentTargets contain strings and not integers but comparisons are still valid
             lastHitArr = attack.split(",");
             min = lastHitArr[1];
           }
@@ -179,11 +169,12 @@ export default class AIPlayer extends Player {
         }
         // console.log("now we go down");
         // we have check above and now we check below
-        // each time go and find the lowest target we hit
+        // each time go and find the lowest target we hit at the same col
         let max = lastAttack.split(",")[0];
+        let col = lastAttack.split(",")[1];
         for (const attack of [...this.currentTargets].reverse()) {
-          if (attack.split(",")[0] > max) {
-            // lastHitArr here contains strings and not integers but comparison is still valid
+          if (attack.split(",")[0] > max && col === attack.split(",")[1]) {
+            // lastAttack and currentTargets contain strings and not integers but comparisons are still valid
             lastHitArr = attack.split(",");
             max = lastHitArr[0];
           }
@@ -198,12 +189,6 @@ export default class AIPlayer extends Player {
           return `${lastHitArr[0] + 1},${lastHitArr[1]}`;
         }
         // console.log("we have already hit below or out of bounds");
-
-        // I think, if there are two ships next to each other and we sink one, coordinates of the other is still on the currentTargets
-        // and because searchState don't reset to h here we will start checking vertically. If the ship is not vertical we need to
-        // recall the function to go horizontal
-        // this.searchState = "h";
-        // this.plotFiringCoordinates();
       }
     }
   }
