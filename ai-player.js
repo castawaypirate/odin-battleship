@@ -1,4 +1,3 @@
-import GameBoard from "./gameboard.js";
 import Player from "./player.js";
 import { ShipType } from "./ship-type.js";
 
@@ -6,11 +5,27 @@ export default class AIPlayer extends Player {
   constructor(type, name) {
     super(type, name);
     this.previousAttacks = new Set();
-    // this.previousAttack = {};
     this.currentTargets = new Set();
     this.shipsData = null;
-    // this.searchState = {};
     this.searchState = null;
+    this.availableMoves = new Set();
+    for (let i = 0; i <= 9; i++) {
+      for (let j = 0; j <= 9; j++) {
+        this.availableMoves.add(`${i},${j}`);
+      }
+    }
+    // this.shipJustSunk = false;
+    let _shipJustSunk = false;
+    Object.defineProperty(this, "shipJustSunk", {
+      get() {
+        return _shipJustSunk;
+      },
+      set(value) {
+        // This will print the exact file and line number that is changing the value!
+        console.trace(`🚨 shipJustSunk is being changed to: ${value}`);
+        _shipJustSunk = value;
+      },
+    });
   }
 
   async setupBoard() {
@@ -81,30 +96,37 @@ export default class AIPlayer extends Player {
   }
 
   plotFiringCoordinates() {
+    if (this.previousAttacks.size >= 100) {
+      return;
+    }
     // if there are no discovered targets pick random
     if (this.currentTargets.size === 0) {
-      let row;
-      let col;
+      let randomIndex;
       do {
-        row = Math.floor(Math.random() * 10);
-        col = Math.floor(Math.random() * 10);
-      } while (this.previousAttacks.has(`${row},${col}`));
-      return `${row},${col}`;
+        randomIndex = Math.floor(Math.random() * this.availableMoves.size);
+      } while (this.previousAttacks.has([...this.availableMoves][randomIndex]));
+      return [...this.availableMoves][randomIndex];
     } else {
-      // coordinates of last hit
-      let lastHitArr;
+      // array of coordinates of last hit
+      let lastHitArr = [...this.currentTargets].at(-1).split(",");
       // find last attack
-      const lastAttack = [...this.previousAttacks].at(-1);
-      console.log("last hit at: ", lastAttack);
-      console.log("was a hit: ", this.currentTargets.has(lastAttack));
-      console.log("first we check horizontal");
+      let lastAttack = [...this.previousAttacks].at(-1);
+      // if ship just sunk reset last attack to last hit so the algorithm starts
+      // checking from the start
+      if (this.shipJustSunk) {
+        lastAttack = [...this.currentTargets].at(-1);
+        this.shipJustSunk = false;
+      }
+      // console.log("last hit at: ", lastAttack);
+      // console.log("was a hit: ", this.currentTargets.has(lastAttack));
+      // console.log("first we check horizontal");
       // if there are discovered targets check search state
       // start checking horizontally
       if (this.searchState === "h") {
-        console.log("checking right");
-        // check if last attack was a hit
+        // console.log("checking right");
+        // check if last attack was a hit and keep checking right again first
         if (this.currentTargets.has(lastAttack)) {
-          lastHitArr = lastAttack.split(",").map((str) => parseInt(str, 10));
+          lastHitArr = lastAttack.split(",").map((str) => parseInt(str, 10)); // split and parse to integers lastAttack (e.g. "4,2" => [4, 2])
           // check if out of bounds on the right and if we haven't already hit on the right of the last hit
           if (
             lastHitArr[1] + 1 <= 9 &&
@@ -112,37 +134,40 @@ export default class AIPlayer extends Player {
           ) {
             return `${lastHitArr[0]},${lastHitArr[1] + 1}`;
           }
-
-          console.log("we have hit on the right or out of bounds");
+          // console.log("we have already hit on the right or out of bounds");
         }
-        console.log("checking left");
-        // we have check right now we check left
+        // console.log("checking left");
+        // we have check right and now we check left
         // each time go and find the most left target we hit
         let min = lastAttack.split(",")[1];
         for (const attack of [...this.currentTargets].reverse()) {
           if (attack.split(",")[1] <= min) {
+            // lastHitArr here contains strings and not integers but comparison is still valid
             lastHitArr = attack.split(",");
             min = lastHitArr[1];
           }
         }
-        // check if out of bounds on the left and if we haven't already hit on the left of last hit
-        lastHitArr = lastHitArr.map((str) => parseInt(str, 10));
+        lastHitArr = lastHitArr.map((str) => parseInt(str, 10)); // parse to integers because lastHitArr contains strings at this point (e.g. ["4", "2"] => [4, 2])
+        // check if out of bounds on the left and if we haven't already hit on the left of the last hit
         if (
           lastHitArr[1] - 1 >= 0 &&
           !this.previousAttacks.has(`${lastHitArr[0]},${lastHitArr[1] - 1}`)
         ) {
           return `${lastHitArr[0]},${lastHitArr[1] - 1}`;
         }
-        console.log("we have hit on the left or out of bounds");
-        console.log("switching to vertical");
+        // console.log("we have already hit on the left or out of bounds");
+        // console.log("switching to vertical");
         this.searchState = "v";
+        // reset last attack to last hit because if the last attack was a miss, vertical checks will
+        // start checking below without going above first - we do this only once when switching from
+        // horizontal to vertical
+        lastAttack = [...this.currentTargets].at(-1);
       }
-      console.log("checking vertical");
+      // console.log("checking vertical");
       if (this.searchState === "v") {
-        console.log("checking up");
-        // check if last attack was a hit
+        // check if last attack was a hit and keep checking above again first
         if (this.currentTargets.has(lastAttack)) {
-          lastHitArr = lastAttack.split(",").map((str) => parseInt(str, 10));
+          lastHitArr = lastAttack.split(",").map((str) => parseInt(str, 10)); // split and parse to integers lastAttack (e.g. "4,2" => [4, 2])
           // check if out of bounds upwards and if we haven't already hit above of the last hit
           if (
             lastHitArr[0] - 1 >= 0 &&
@@ -150,112 +175,43 @@ export default class AIPlayer extends Player {
           ) {
             return `${lastHitArr[0] - 1},${lastHitArr[1]}`;
           }
-
-          console.log("we have hit above or out of bounds");
+          // console.log("we have already hit above or out of bounds");
         }
-        console.log("now we go down");
-        // we have check above now we check below
-        // each time go and find the most left target we hit
-        let min = lastAttack.split(",")[1];
+        // console.log("now we go down");
+        // we have check above and now we check below
+        // each time go and find the lowest target we hit
+        let max = lastAttack.split(",")[0];
         for (const attack of [...this.currentTargets].reverse()) {
-          if (attack.split(",")[1] <= min) {
+          if (attack.split(",")[0] > max) {
+            // lastHitArr here contains strings and not integers but comparison is still valid
             lastHitArr = attack.split(",");
-            min = lastHitArr[1];
+            max = lastHitArr[0];
           }
         }
-        // check if out of bounds on the left and if we haven't already hit on the left of last hit
-        lastHitArr = lastHitArr.map((str) => parseInt(str, 10));
+        // check if out of bounds on below and if we haven't already hit below of the last hit
+        lastHitArr = lastHitArr.map((str) => parseInt(str, 10)); // parse to integers because lastHitArr contains strings at this point (e.g. ["4", "2"] => [4, 2])
+
         if (
-          lastHitArr[1] - 1 >= 0 &&
-          !this.previousAttacks.has(`${lastHitArr[0]},${lastHitArr[1] - 1}`)
+          lastHitArr[0] + 1 <= 9 &&
+          !this.previousAttacks.has(`${lastHitArr[0] + 1},${lastHitArr[1]}`)
         ) {
-          return `${lastHitArr[0]},${lastHitArr[1] - 1}`;
+          return `${lastHitArr[0] + 1},${lastHitArr[1]}`;
         }
-        console.log("we have hit on the left or out of bounds");
-        this.searchState = "v";
-        //     // if last attack on the right was a miss go to current targets and find at the same row the cell which is further left
-        //     else {
-        //       // take the col of the last attack as min and search backwards
-        //       right = false;
-        //     }
-        //     console.log("prev: ", prev);
-        //     let nextAttack = this.checkHorizontal(prev, right);
-        //     if (nextAttack) {
-        //       return nextAttack;
-        //     }
-        //
-        //     lastHit = [...this.currentTargets].at(-1);
-        //     this.searchState = "v";
-        //   }
-        //
-        //   if (this.searchState === "v") {
-        //     let lastAttack;
-        //     // start from the last current target and go up if first time checking vertical
-        //     if (lastHit) {
-        //       lastAttack = lastHit;
-        //     }
-        //
-        //     // else continue normally by checking last previous attack
-        //     else {
-        //       lastAttack = [...this.previousAttacks].at(-1);
-        //     }
-        //     // check up
-        //     console.log("last hit at: ", lastAttack);
-        //     console.log("was a hit: ", this.currentTargets.has(lastAttack));
-        //     let prev;
-        //     let up;
-        //     // if last attack on the upper side was a hit continue upwards
-        //     if (this.currentTargets.has(lastAttack) && !outOfBounds) {
-        //       prev = lastAttack.split(",");
-        //       up = true;
-        //     }
-        //     // if last attack on the upper side was a miss go to current targets and find at the same col the cell which is further down
-        //     else {
-        //       // take the col of the last attack as min and search backwards
-        //       let max = lastAttack.split(",")[0];
-        //       for (const attack of [...this.currentTargets].reverse()) {
-        //         if (lastAttack.split(",")[1] >= max) {
-        //           prev = attack.split(",");
-        //         }
-        //       }
-        //       up = false;
-        //     }
-        //     console.log("prev: ", prev);
-        //     let nextAttack = this.checkVertical(prev, up);
-        //     if (nextAttack) {
-        //       return nextAttack;
-        //     }
+        // console.log("we have already hit below or out of bounds");
+
+        // I think, if there are two ships next to each other and we sink one, coordinates of the other is still on the currentTargets
+        // and because searchState don't reset to h here we will start checking vertically. If the ship is not vertical we need to
+        // recall the function to go horizontal
+        // this.searchState = "h";
+        // this.plotFiringCoordinates();
       }
     }
   }
 
-  // checkHorizontal(prev, right) {
-  //   // check left
-  //   return false;
-  // }
-
-  // checkVertical(prev, up) {
-  //   const prevNum = prev.map((str) => parseInt(str, 10));
-  //   // check top
-  //   if (prevNum[0] - 1 >= 0 && up) {
-  //     if (!this.previousAttacks.has(`${prevNum[0] - 1},${prevNum[1]}`)) {
-  //       return `${prevNum[0] - 1},${prevNum[1]}`;
-  //     }
-  //   }
-  //   // check down
-  //   if (prevNum[0] + 1 <= 9) {
-  //     if (!this.previousAttacks.has(`${prevNum[0] + 1},${prevNum[1]}`)) {
-  //       return `${prevNum[0] + 1},${prevNum[1]}`;
-  //     }
-  //   }
-  //   return false;
-  // }
-
   declareAttack(opponent, coordinateX, coordinateY) {
     let attackResult = super.declareAttack(opponent, coordinateX, coordinateY);
     this.previousAttacks.add(`${coordinateX},${coordinateY}`);
-    // this.previousAttack = {};
-    // this.previousAttack[`${coordinateX},${coordinateY}`] = attackResult;
+    this.availableMoves.delete(`${coordinateX},${coordinateY}`);
     if (attackResult) {
       // opponent ship was sunk, so we add the coordinates to previousAttacks but we delete the ship's coordinates from currentTargets
       if (typeof attackResult === "string") {
@@ -263,6 +219,11 @@ export default class AIPlayer extends Player {
         let ship = opponent.gameboard.getPlacedShipByType(
           ShipType[attackResult],
         );
+
+        this.shipJustSunk = true;
+
+        // if a ship is sunk and removed from currentTargets reset search state
+        this.searchState = "h";
         // remove ship from current targets once is sunk
         for (let i = 0; i < ship.ship.length; i++) {
           // horizontal
@@ -277,7 +238,6 @@ export default class AIPlayer extends Player {
       } else {
         // if target is found start searching horizontally
         if (this.currentTargets.size === 0) {
-          // this.searchState = { h: true };
           this.searchState = "h";
         }
         this.currentTargets.add(`${coordinateX},${coordinateY}`);
