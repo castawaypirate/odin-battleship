@@ -593,7 +593,7 @@ document
       { type: PlayerType.Real, name: formData.get("player-two") },
     );
 
-    console.log("versus");
+    // console.log("versus");
 
     gameDialog.close();
     await renderGameBoard();
@@ -611,7 +611,7 @@ document
       name: formData.get("player-one"),
     });
 
-    console.log("ai");
+    // console.log("ai");
     gameDialog.close();
     await renderGameBoard();
 
@@ -715,16 +715,16 @@ async function battle() {
     cell.classList.add("awaiting-fire");
   }
 
-  console.log("Player one board:");
-  controller.current.gameboard.printGrid(
-    controller.current.gameboard.oceanGrid,
-  );
-
-  console.log("\n");
-  console.log("Player two:");
-  controller.players[0].gameboard.printGrid(
-    controller.players[0].gameboard.oceanGrid,
-  );
+  // console.log("Player one board:");
+  // controller.current.gameboard.printGrid(
+  //   controller.current.gameboard.oceanGrid,
+  // );
+  //
+  // console.log("\n");
+  // console.log("Player two:");
+  // controller.players[0].gameboard.printGrid(
+  //   controller.players[0].gameboard.oceanGrid,
+  // );
 
   await nextCommander();
 }
@@ -763,16 +763,16 @@ async function battleAI() {
   gameButton.setAttribute("disabled", "");
   gameButton.addEventListener("click", aiTurn);
 
-  console.log("Player board:");
-  controller.current.gameboard.printGrid(
-    controller.current.gameboard.oceanGrid,
-  );
-
-  console.log("\n");
-  console.log("AI Board:");
-  controller.players[0].gameboard.printGrid(
-    controller.players[0].gameboard.oceanGrid,
-  );
+  // console.log("Player board:");
+  // controller.current.gameboard.printGrid(
+  //   controller.current.gameboard.oceanGrid,
+  // );
+  //
+  // console.log("\n");
+  // console.log("AI Board:");
+  // controller.players[0].gameboard.printGrid(
+  //   controller.players[0].gameboard.oceanGrid,
+  // );
 }
 
 async function nextCommander() {
