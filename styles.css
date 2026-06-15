@@ -284,3 +284,14 @@ h2 {
     cursor: not-allowed !important;
   }
 }
+
+.logs h2 {
+  margin-top: 0.75rem;
+}
+
+.log-reports {
+  overflow: auto;
+  max-height: 80vh;
+  width: fit-content;
+  padding-right: 1rem;
+}

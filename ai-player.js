@@ -228,6 +228,7 @@ export default class AIPlayer extends Player {
         this.currentTargets.add(`${coordinateX},${coordinateY}`);
       }
     }
+    return attackResult;
   }
 
   getShipLengthByShipType(shipType) {

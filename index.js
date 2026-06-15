@@ -13,6 +13,8 @@ const gameDialog = document.querySelector("#game-dialog");
 const gameOverDialog = document.querySelector("#game-over-dialog");
 const shipsContainer = document.querySelector(".ships-container");
 
+let abortController = new AbortController();
+
 let targetGrid;
 let target = document.querySelector(".target");
 let oceanGrid;
@@ -591,10 +593,29 @@ document
       { type: PlayerType.Real, name: formData.get("player-two") },
     );
 
+    console.log("versus");
+
     gameDialog.close();
     await renderGameBoard();
 
     initializeFirstCommander();
+  });
+
+document
+  .querySelector("#ai-form")
+  .addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const formData = new FormData(this);
+    await controller.newGameAI({
+      type: PlayerType.Real,
+      name: formData.get("player-one"),
+    });
+
+    console.log("ai");
+    gameDialog.close();
+    await renderGameBoard();
+
+    initializeFirstCommanderAI();
   });
 
 function initializeFirstCommander() {
@@ -629,6 +650,30 @@ function initializeFirstCommander() {
   logs.prepend(log2);
   logs.prepend(log3);
   logs.prepend(log4);
+}
+
+function initializeFirstCommanderAI() {
+  document.addEventListener("mousedown", handleShipPlacement);
+  document.addEventListener("keydown", handleShipRotation);
+  document.addEventListener("mousemove", handleShipDrag);
+  gameButton.setAttribute("disabled", "");
+  gameButton.textContent = "Battle";
+  gameButton.removeEventListener("click", newGame);
+
+  gameButton.addEventListener("click", battleAI);
+
+  const log1 = document.createElement("p");
+  log1.textContent =
+    "Click a ship to move it. Click again to place it on the ocean grid.";
+  const log2 = document.createElement("p");
+  log2.textContent = "Press SPACE while moving to rotate.";
+  const log3 = document.createElement("p");
+  log3.textContent =
+    "When you have placed all your ships, press BATTLE to start the game.";
+
+  logs.prepend(log1);
+  logs.prepend(log2);
+  logs.prepend(log3);
 }
 
 async function initializeSecondCommander() {
@@ -670,17 +715,75 @@ async function battle() {
     cell.classList.add("awaiting-fire");
   }
 
+  console.log("Player one board:");
+  controller.current.gameboard.printGrid(
+    controller.current.gameboard.oceanGrid,
+  );
+
+  console.log("\n");
+  console.log("Player two:");
+  controller.players[0].gameboard.printGrid(
+    controller.players[0].gameboard.oceanGrid,
+  );
+
   await nextCommander();
+}
+
+async function battleAI() {
+  document.removeEventListener("mousedown", handleShipPlacement);
+  document.removeEventListener("mousemove", handleShipDrag);
+  document.removeEventListener("keydown", handleShipRotation);
+  gameButton.removeEventListener("click", battleAI);
+  gameButton.textContent = "Next Commander";
+
+  let ships = document.querySelectorAll(".ship");
+  for (let ship of ships) {
+    ship.querySelector("img").style.cursor = "default";
+  }
+
+  const log1 = document.createElement("p");
+  log1.textContent =
+    "To launch a strike, click on a cell within the opponent's target grid.";
+  const log2 = document.createElement("p");
+  log2.textContent =
+    "After you launch a strike, press NEXT COMMANDER for AI's turn.";
+
+  logs.prepend(log1);
+  logs.prepend(log2);
+
+  const currentTargetCells = target.querySelectorAll(".grid-cell");
+
+  for (let cell of currentTargetCells) {
+    if (!cell.querySelector("span")) {
+      cell.classList.add("awaiting-fire");
+      cell.addEventListener("click", launchStrike);
+    }
+  }
+
+  gameButton.setAttribute("disabled", "");
+  gameButton.addEventListener("click", aiTurn);
+
+  console.log("Player board:");
+  controller.current.gameboard.printGrid(
+    controller.current.gameboard.oceanGrid,
+  );
+
+  console.log("\n");
+  console.log("AI Board:");
+  controller.players[0].gameboard.printGrid(
+    controller.players[0].gameboard.oceanGrid,
+  );
 }
 
 async function nextCommander() {
   gameButton.textContent = "Next Commander";
+
   gameButton.addEventListener(
     "click",
     () => {
       hideBoardsForSwap(nextCommander);
     },
-    { once: true },
+    { signal: abortController.signal, once: true },
   );
   controller.getNextPlayer();
 
@@ -700,6 +803,62 @@ async function nextCommander() {
     }
   }
   gameButton.setAttribute("disabled", "");
+}
+
+async function aiTurn() {
+  let aiTurnResults = controller.aiTurn(
+    controller.players[0],
+    controller.current,
+  );
+
+  const log1 = document.createElement("p");
+  if (aiTurnResults.attackResult) {
+    log1.textContent = `Player ${controller.players[0].name} launched an attack on (${String.fromCharCode(parseInt(aiTurnResults.firingCoor[0]) + 65)}, ${parseInt(aiTurnResults.firingCoor[1]) + 1}) and it was a hit.`;
+  } else {
+    log1.textContent = `Player ${controller.players[0].name} launched an attack on (${String.fromCharCode(parseInt(aiTurnResults.firingCoor[0]) + 65)}, ${parseInt(aiTurnResults.firingCoor[1]) + 1}) and it was a miss.`;
+  }
+  logs.prepend(log1);
+
+  if (typeof aiTurnResults.attackResult === "string") {
+    const log2 = document.createElement("p");
+    log2.textContent = `Player ${controller.players[0].name} sank the enemy's ${aiTurnResults.attackResult}!`;
+    logs.prepend(log2);
+  }
+
+  await renderGameBoard();
+
+  let ships = document.querySelectorAll(".ship");
+
+  for (let ship of ships) {
+    ship.querySelector("img").style.cursor = "default";
+  }
+
+  const currentTargetCells = target.querySelectorAll(".grid-cell");
+
+  for (let cell of currentTargetCells) {
+    if (!cell.querySelector("span")) {
+      cell.classList.add("awaiting-fire");
+      cell.addEventListener("click", launchStrike);
+    }
+  }
+  gameButton.setAttribute("disabled", "");
+
+  const result = controller.isGameOverAI();
+  if (result) {
+    const log3 = document.createElement("p");
+    log3.textContent = "Game Over!";
+    logs.prepend(log3);
+
+    const gameResults = gameOverDialog.querySelector(".game-results");
+    gameResults.innerHTML = "";
+    const p = document.createElement("p");
+    p.textContent = `The game is over. The winner is ${result.winner.name} and the loser is ${result.loser.name}.`;
+    gameResults.appendChild(p);
+    gameOverDialog.showModal();
+
+    gameButton.removeEventListener("click", aiTurn);
+    gameButton.removeAttribute("disabled");
+  }
 }
 
 async function launchStrike(event) {
@@ -742,6 +901,9 @@ async function launchStrike(event) {
     p.textContent = `The game is over. The winner is ${result.winner.name} and the loser is ${result.loser.name}.`;
     gameResults.appendChild(p);
     gameOverDialog.showModal();
+
+    abortController.abort();
+    abortController = new AbortController();
   }
 
   gameButton.removeAttribute("disabled");
@@ -761,19 +923,3 @@ document.querySelector("#new-game-button").addEventListener("click", () => {
   gameOverDialog.close();
   gameDialog.showModal();
 });
-
-document
-  .querySelector("#ai-form")
-  .addEventListener("submit", async function (event) {
-    event.preventDefault();
-    const formData = new FormData(this);
-    await controller.newGameAI({
-      type: PlayerType.Real,
-      name: formData.get("player-one"),
-    });
-
-    gameDialog.close();
-    // await renderGameBoard();
-
-    // initializeFirstCommander();
-  });

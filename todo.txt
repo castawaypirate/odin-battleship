@@ -1,8 +1,9 @@
 backlog:
-- implement computer player intelligence
-- add/fix tests where necessary
 
 done
+- integrate ai into ui
+- add/fix tests where necessary
+- implement computer player intelligence
 - first player turn, first player hits, ui hides (on interval), second player turn, second player hits, repeat
 - complete game loop
 - implement change turn
